@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IGNITY — Service Provider Directory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --coral:        #FC472C;
+      --deep-blue:    #1D292F;
+      --warm-grey:    #29262B;
+      --mid-grey:     #525254;
+      --pale-grey:    #A6A6A8;
+      --light-grey:   #EDEDED;
+      --bg:           #F5F3F0;
+      --card-bg:      #FFFFFF;
+      --border:       #E6E4E1;
+      --white:        #FFFFFF;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--deep-blue);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .logo-wordmark {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.45rem;
+      letter-spacing: -0.03em;
+      color: var(--deep-blue);
+      line-height: 1;
+    }
+
+    .header-title {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 0.82rem;
+      color: var(--pale-grey);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-left: 1px solid var(--border);
+      padding-left: 20px;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .provider-count {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--pale-grey);
+      letter-spacing: 0.04em;
+    }
+
+    .provider-count strong {
+      color: var(--coral);
+      font-size: 1rem;
+    }
+
+    #data-badge {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.04em;
+      transition: all 0.3s ease;
+    }
+
+    #data-badge.live   { background: rgba(76,175,80,0.1); color: #2E9E45; border: 1px solid rgba(76,175,80,0.3); }
+    #data-badge.fallback { background: rgba(245,166,35,0.1); color: #C88A00; border: 1px solid rgba(245,166,35,0.3); }
+    #data-badge.loading  { background: var(--light-grey); color: var(--pale-grey); border: 1px solid var(--border); }
+
+    /* ===== ADD BUTTON ===== */
+    .btn-add {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      background: var(--coral);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover { background: #e03a22; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(252,71,44,0.35); }
+    .btn-add:active { transform: translateY(0); }
+
+    /* ===== MAIN CONTENT ===== */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* ===== SEARCH & FILTERS ===== */
+    .controls { margin-bottom: 28px; }
+
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--pale-grey);
+      pointer-events: none;
+    }
+
+    #search-input {
+      width: 100%;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--deep-blue);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      padding: 14px 18px 14px 48px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #search-input::placeholder { color: var(--pale-grey); }
+    #search-input:focus { border-color: rgba(252,71,44,0.5); box-shadow: 0 0 0 3px rgba(252,71,44,0.08); }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pale-grey);
+      margin-right: 4px;
+    }
+
+    .cat-pill {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 13px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: all 0.18s ease;
+      background: var(--white);
+      color: var(--mid-grey);
+      user-select: none;
+    }
+
+    .cat-pill:hover { background: var(--light-grey); color: var(--deep-blue); border-color: #ccc; }
+    .cat-pill.active { background: var(--deep-blue); color: var(--white); border-color: var(--deep-blue); }
+
+    .note-pill {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: all 0.18s ease;
+      background: var(--white);
+      color: var(--mid-grey);
+      user-select: none;
+    }
+
+    .note-pill:hover { background: var(--light-grey); color: var(--deep-blue); }
+    .note-pill.active.note-A { background: rgba(76,175,80,0.12); color: #2E9E45; border-color: rgba(76,175,80,0.4); }
+    .note-pill.active.note-B { background: rgba(245,166,35,0.12); color: #C88A00; border-color: rgba(245,166,35,0.4); }
+    .note-pill.active.note-q { background: rgba(150,150,150,0.1); color: var(--mid-grey); border-color: rgba(150,150,150,0.4); }
+
+    .divider-pill { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+    .reset-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1px solid rgba(252,71,44,0.3);
+      background: transparent;
+      color: var(--coral);
+      transition: all 0.18s ease;
+      margin-left: auto;
+    }
+
+    .reset-btn:hover { background: rgba(252,71,44,0.1); }
+
+    .results-count {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--pale-grey);
+      letter-spacing: 0.04em;
+      margin-top: 14px;
+    }
+
+    .results-count strong { color: var(--coral); }
+
+    /* ===== GRID & SKELETON ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 1024px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px)  { .grid { grid-template-columns: 1fr; } }
+
+    .skeleton-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      animation: skeleton-pulse 1.4s ease-in-out infinite;
+    }
+
+    .skeleton-line { background: var(--light-grey); border-radius: 6px; margin-bottom: 10px; }
+
+    @keyframes skeleton-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      opacity: 0;
+      animation: card-fadein 0.4s ease forwards;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(29,41,47,0.1), 0 0 0 1.5px var(--coral);
+      border-color: var(--coral);
+    }
+
+    @keyframes card-fadein {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+
+    .card-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--deep-blue);
+      line-height: 1.2;
+      flex: 1;
+    }
+
+    .note-badge {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 2px 9px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+
+    .note-badge.A { background: rgba(76,175,80,0.12); color: #2E9E45; border: 1px solid rgba(76,175,80,0.3); }
+    .note-badge.B { background: rgba(245,166,35,0.12); color: #C88A00; border: 1px solid rgba(245,166,35,0.3); }
+    .note-badge.q { background: var(--light-grey); color: var(--pale-grey); border: 1px solid var(--border); }
+
+    .card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .cat-badge {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 20px;
+      letter-spacing: 0.02em;
+      opacity: 0.9;
+    }
+
+    .card-service { font-size: 0.82rem; color: var(--pale-grey); font-style: italic; }
+
+    .card-details { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+
+    .card-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; color: var(--mid-grey); }
+    .card-row-icon { font-size: 0.85rem; flex-shrink: 0; margin-top: 1px; opacity: 0.5; }
+    .card-row a { color: var(--coral); text-decoration: none; }
+    .card-row a:hover { text-decoration: underline; }
+
+    .card-refs {
+      font-size: 0.78rem;
+      color: var(--pale-grey);
+      font-style: italic;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 64px 24px; }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 16px; }
+    .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--mid-grey); margin-bottom: 8px; }
+    .empty-state p { font-size: 0.9rem; color: var(--pale-grey); margin-bottom: 20px; }
+
+    .empty-reset-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 10px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid var(--coral);
+      background: rgba(252,71,44,0.1);
+      color: var(--coral);
+      transition: all 0.18s ease;
+    }
+
+    .empty-reset-btn:hover { background: rgba(252,71,44,0.2); }
+
+    /* ===== MODAL (detail + form) ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .modal {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      transform: scale(0.95) translateY(8px);
+      transition: transform 0.2s ease;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(29,41,47,0.15);
+    }
+
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--light-grey);
+      border: none;
+      color: var(--mid-grey);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .modal-close:hover { background: var(--border); color: var(--deep-blue); }
+
+    .modal-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--deep-blue);
+      margin-bottom: 8px;
+      padding-right: 40px;
+      line-height: 1.2;
+    }
+
+    .modal-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .modal-divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    .modal-section-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pale-grey);
+      margin-bottom: 6px;
+    }
+
+    .modal-section-value { font-size: 0.92rem; color: var(--deep-blue); line-height: 1.5; }
+    .modal-section-value a { color: var(--coral); text-decoration: none; }
+    .modal-section-value a:hover { text-decoration: underline; }
+    .modal-section { margin-bottom: 16px; }
+
+    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+
+    .copy-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid rgba(252,71,44,0.35);
+      background: rgba(252,71,44,0.07);
+      color: var(--coral);
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .copy-btn:hover { background: rgba(252,71,44,0.14); }
+    .copy-btn.copied { border-color: rgba(76,175,80,0.4); background: rgba(76,175,80,0.08); color: #2E9E45; }
+
+    /* ===== FORM MODAL ===== */
+    .form-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--deep-blue);
+      margin-bottom: 6px;
+      padding-right: 40px;
+    }
+
+    .form-subtitle {
+      font-size: 0.83rem;
+      color: var(--pale-grey);
+      margin-bottom: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mid-grey);
+    }
+
+    .form-label .required { color: var(--coral); margin-left: 2px; }
+
+    .form-input, .form-select, .form-textarea {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--deep-blue);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      padding: 10px 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--pale-grey); }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: rgba(252,71,44,0.5);
+      box-shadow: 0 0 0 3px rgba(252,71,44,0.08);
+    }
+
+    .form-input.error, .form-select.error { border-color: rgba(252,71,44,0.7); }
+
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A6A6A8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 34px;
+      cursor: pointer;
+    }
+
+    .form-select option { background: var(--white); color: var(--deep-blue); }
+
+    .form-textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+
+    .note-selector { display: flex; gap: 8px; }
+
+    .note-option {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--light-grey);
+      color: var(--pale-grey);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .note-option:hover { background: var(--border); color: var(--mid-grey); }
+    .note-option.selected.A { background: rgba(76,175,80,0.12); color: #2E9E45; border-color: rgba(76,175,80,0.4); }
+    .note-option.selected.B { background: rgba(245,166,35,0.12); color: #C88A00; border-color: rgba(245,166,35,0.4); }
+    .note-option.selected.q { background: var(--light-grey); color: var(--mid-grey); border-color: #ccc; }
+
+    .form-divider { height: 1px; background: var(--border); margin: 6px 0; grid-column: 1/-1; }
+
+    .form-actions { display: flex; gap: 10px; margin-top: 22px; justify-content: flex-end; }
+
+    .btn-cancel {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--mid-grey);
+      transition: all 0.15s;
+    }
+
+    .btn-cancel:hover { background: var(--light-grey); color: var(--deep-blue); }
+
+    .btn-submit {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      background: var(--coral);
+      color: var(--white);
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-submit:hover { background: #e03a22; }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .form-error-msg {
+      font-size: 0.78rem;
+      color: #FF6B6B;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .form-success-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(76,175,80,0.08);
+      border: 1px solid rgba(76,175,80,0.3);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      color: #2E9E45;
+      margin-bottom: 18px;
+    }
+
+    /* ===== CONFIG SECTION ===== */
+    .config-section { max-width: 1400px; margin: 0 auto 48px; padding: 0 24px; }
+
+    .config-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--pale-grey);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .config-toggle:hover { color: var(--mid-grey); border-color: #ccc; background: var(--light-grey); }
+
+    .config-body {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 10px;
+    }
+
+    .config-body.open { display: block; }
+
+    .config-body h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--deep-blue);
+      margin-bottom: 6px;
+    }
+
+    .config-body p { font-size: 0.82rem; color: var(--mid-grey); margin-bottom: 14px; }
+
+    .config-steps { list-style: none; counter-reset: step; }
+
+    .config-steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 12px;
+      font-size: 0.83rem;
+      color: var(--mid-grey);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .config-steps li::before {
+      content: counter(step);
+      background: rgba(252,71,44,0.1);
+      color: var(--coral);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .config-steps code {
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: var(--light-grey);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--deep-blue);
+      word-break: break-all;
+    }
+
+    .sql-block {
+      background: #F8F7F5;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--mid-grey);
+      white-space: pre;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    /* ===== ARCHIVE TOGGLE BAR ===== */
+    .archive-mode-bar {
+      background: rgba(245,166,35,0.09);
+      border-bottom: 1px solid rgba(245,166,35,0.25);
+      padding: 10px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: #9A6700;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .archive-mode-bar strong { font-weight: 600; }
+
+    .btn-back-active {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1px solid rgba(245,166,35,0.5);
+      background: rgba(245,166,35,0.12);
+      color: #9A6700;
+      transition: all 0.15s;
+      margin-left: auto;
+    }
+
+    .btn-back-active:hover { background: rgba(245,166,35,0.22); }
+
+    /* ===== ARCHIVE LINK (in controls) ===== */
+    .archive-link {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--pale-grey);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .archive-link:hover { color: var(--mid-grey); background: var(--light-grey); }
+    .archive-link .archive-count {
+      background: var(--light-grey);
+      color: var(--mid-grey);
+      border-radius: 10px;
+      padding: 0 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    /* ===== ARCHIVE CARD STYLE ===== */
+    .card.is-archived {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+
+    .archived-tag {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9A6700;
+      background: rgba(245,166,35,0.12);
+      border: 1px solid rgba(245,166,35,0.3);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    /* ===== ARCHIVE / RESTORE BUTTONS in modal ===== */
+    .btn-archive-action {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-archive-action.archive {
+      border: 1px solid rgba(245,166,35,0.4);
+      background: rgba(245,166,35,0.08);
+      color: #9A6700;
+    }
+
+    .btn-archive-action.archive:hover { background: rgba(245,166,35,0.16); }
+
+    .btn-archive-action.restore {
+      border: 1px solid rgba(76,175,80,0.4);
+      background: rgba(76,175,80,0.08);
+      color: #2E9E45;
+    }
+
+    .btn-archive-action.restore:hover { background: rgba(76,175,80,0.15); }
+
+    /* ===== AUTH GATE ===== */
+    #auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .auth-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px 44px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 4px 40px rgba(29,41,47,0.08);
+    }
+
+    .auth-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.9rem;
+      letter-spacing: -0.02em;
+      color: var(--deep-blue);
+      display: inline-block;
+      margin-bottom: 24px;
+    }
+
+    .auth-logo span { color: var(--coral); }
+
+    .auth-card h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--deep-blue);
+      margin-bottom: 8px;
+    }
+
+    .auth-card p {
+      font-size: 0.88rem;
+      color: var(--mid-grey);
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .btn-microsoft {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 10px;
+      border: 1px solid #8C8C8C;
+      background: var(--white);
+      color: #3C3C3C;
+      font-family: 'Segoe UI', 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-microsoft:hover { background: #F3F3F3; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .btn-microsoft:active { background: #E8E8E8; }
+    .btn-microsoft:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .auth-error {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: #D93025;
+      background: rgba(217,48,37,0.07);
+      border: 1px solid rgba(217,48,37,0.2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: none;
+    }
+
+    /* ===== USER PILL (header) ===== */
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--light-grey);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 10px 4px 5px;
+      font-size: 0.78rem;
+      color: var(--deep-blue);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      max-width: 220px;
+    }
+
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--coral);
+      color: var(--white);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-signout {
+      background: none;
+      border: none;
+      color: var(--pale-grey);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .btn-signout:hover { color: var(--coral); }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ccc; }
+
+    @media (max-width: 560px) {
+      header { padding: 14px 16px; }
+      .header-title { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH GATE (shown when not authenticated) -->
+  <div id="auth-gate" style="display:none;">
+    <div class="auth-card">
+      <div class="auth-logo">IGNY<span>TY</span></div>
+      <h2>Service Provider Directory</h2>
+      <p>Connectez-vous avec votre compte Microsoft IGNITY pour accéder à l'annuaire des prestataires.</p>
+      <button class="btn-microsoft" id="btn-signin-ms">
+        <!-- Microsoft logo -->
+        <svg width="20" height="20" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="9" height="9" fill="#F25022"/>
+          <rect x="11" y="1" width="9" height="9" fill="#7FBA00"/>
+          <rect x="1" y="11" width="9" height="9" fill="#00A4EF"/>
+          <rect x="11" y="11" width="9" height="9" fill="#FFB900"/>
+        </svg>
+        Se connecter avec Microsoft
+      </button>
+      <div class="auth-error" id="auth-error"></div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <a class="logo" href="#">
+        <svg class="logo-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Geometric starburst / spark mark in coral -->
+          <circle cx="18" cy="18" r="17" fill="#FC472C"/>
+          <g fill="#FFFFFF">
+            <!-- 8-point starburst -->
+            <path d="M18 4 L19.5 15.5 L18 18 L16.5 15.5 Z"/>
+            <path d="M32 18 L20.5 19.5 L18 18 L20.5 16.5 Z"/>
+            <path d="M18 32 L16.5 20.5 L18 18 L19.5 20.5 Z"/>
+            <path d="M4 18 L15.5 16.5 L18 18 L15.5 19.5 Z"/>
+            <path d="M27.07 8.93 L20.12 17.0 L18 18 L19.0 15.88 Z"/>
+            <path d="M27.07 27.07 L19.0 20.12 L18 18 L20.12 19.0 Z"/>
+            <path d="M8.93 27.07 L15.88 19.0 L18 18 L17.0 20.12 Z"/>
+            <path d="M8.93 8.93 L17.0 15.88 L18 18 L15.88 17.0 Z"/>
+          </g>
+        </svg>
+        <span class="logo-wordmark">IGNITY</span>
+      </a>
+      <span class="header-title">Service Provider Directory</span>
+    </div>
+    <div class="header-right">
+      <span class="provider-count"><strong id="total-count">—</strong> prestataires</span>
+      <span id="data-badge" class="loading">⏳ chargement…</span>
+      <!-- User pill — populated by JS after login -->
+      <div class="user-pill" id="user-pill" style="display:none;">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <span class="user-name" id="user-name"></span>
+        <button class="btn-signout" id="btn-signout" title="Se déconnecter">✕</button>
+      </div>
+      <button class="btn-add" id="btn-add">＋ Ajouter</button>
+    </div>
+  </header>
+
+  <!-- ARCHIVE MODE BANNER (hidden by default) -->
+  <div class="archive-mode-bar" id="archive-mode-bar" style="display:none;">
+    📦 <strong>Mode archives</strong> — Vous consultez les prestataires archivés.
+    <button class="btn-back-active" id="btn-leave-archive">← Retour à la liste</button>
+  </div>
+
+  <!-- MAIN -->
+  <main>
+    <div class="controls">
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Rechercher un prestataire, service, contact…" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="filters-row">
+        <span class="filter-label">Catégorie</span>
+        <div id="cat-filters" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        <div class="divider-pill"></div>
+        <span class="filter-label">Note</span>
+        <button class="note-pill note-A" data-note="A">A</button>
+        <button class="note-pill note-B" data-note="B">B</button>
+        <button class="note-pill note-q" data-note="?">?</button>
+        <button class="reset-btn" id="reset-btn">✕ Réinitialiser</button>
+      </div>
+      <div class="results-count" id="results-count"></div>
+      <div style="margin-top:10px;">
+        <button class="archive-link" id="btn-show-archive">
+          📦 Archives <span class="archive-count" id="archive-count">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid" id="providers-grid">
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:65%"></div><div class="skeleton-line" style="height:12px;width:40%"></div><div class="skeleton-line" style="height:12px;width:80%"></div><div class="skeleton-line" style="height:12px;width:55%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:55%"></div><div class="skeleton-line" style="height:12px;width:35%"></div><div class="skeleton-line" style="height:12px;width:70%"></div><div class="skeleton-line" style="height:12px;width:50%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:70%"></div><div class="skeleton-line" style="height:12px;width:45%"></div><div class="skeleton-line" style="height:12px;width:60%"></div><div class="skeleton-line" style="height:12px;width:40%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:50%"></div><div class="skeleton-line" style="height:12px;width:30%"></div><div class="skeleton-line" style="height:12px;width:75%"></div><div class="skeleton-line" style="height:12px;width:45%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:60%"></div><div class="skeleton-line" style="height:12px;width:42%"></div><div class="skeleton-line" style="height:12px;width:68%"></div><div class="skeleton-line" style="height:12px;width:38%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:48%"></div><div class="skeleton-line" style="height:12px;width:55%"></div><div class="skeleton-line" style="height:12px;width:72%"></div><div class="skeleton-line" style="height:12px;width:43%"></div></div>
+    </div>
+  </main>
+
+  <!-- CONFIG SECTION -->
+  <div class="config-section">
+    <button class="config-toggle" id="config-toggle">🔧 Configuration Supabase</button>
+    <div class="config-body" id="config-body">
+      <h3>Connecter la base de données Supabase</h3>
+      <p>Supabase est gratuit et ne nécessite aucun backend. Les prestataires ajoutés via le bouton "Ajouter" sont partagés entre tous les utilisateurs en temps réel.</p>
+      <ol class="config-steps">
+        <li>Créez un compte gratuit sur <code>supabase.com</code> et créez un nouveau projet</li>
+        <li>Dans l'éditeur SQL, exécutez ce script pour créer la table :<div class="sql-block">CREATE TABLE providers (
+  id BIGSERIAL PRIMARY KEY,
+  categorie TEXT NOT NULL,
+  service TEXT NOT NULL,
+  prestataire TEXT NOT NULL,
+  note TEXT DEFAULT '',
+  references TEXT DEFAULT '',
+  contact_interne TEXT DEFAULT '',
+  contact_externe TEXT DEFAULT '',
+  archived BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+ALTER TABLE providers ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "public_all" ON providers FOR ALL USING (true) WITH CHECK (true);</div>
+Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block">ALTER TABLE providers ADD COLUMN IF NOT EXISTS archived BOOLEAN DEFAULT FALSE;</div></li>
+        <li>Dans <strong>Project Settings → API</strong>, copiez l'<strong>URL du projet</strong> et la clé <strong>anon public</strong></li>
+        <li>Dans <code>index.html</code>, remplacez les valeurs <code>SUPABASE_URL</code> et <code>SUPABASE_ANON_KEY</code> en haut du script</li>
+        <li>Redéployez sur Netlify (drag &amp; drop du dossier)</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-overlay" id="detail-overlay" role="dialog" aria-modal="true">
+    <div class="modal" id="detail-modal">
+      <button class="modal-close" id="detail-close">✕</button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- ADD FORM MODAL -->
+  <div class="modal-overlay" id="form-overlay" role="dialog" aria-modal="true">
+    <div class="modal" id="form-modal">
+      <button class="modal-close" id="form-close">✕</button>
+      <div id="form-success" class="form-success-banner" style="display:none;">
+        ✅ Prestataire ajouté avec succès !
+      </div>
+      <div class="form-title">Ajouter un prestataire</div>
+      <div class="form-subtitle">Le prestataire sera visible immédiatement pour tous les utilisateurs.</div>
+      <form id="add-form" novalidate>
+        <div class="form-grid">
+          <!-- Catégorie -->
+          <div class="form-group">
+            <label class="form-label">Catégorie <span class="required">*</span></label>
+            <select class="form-select" id="f-categorie" required>
+              <option value="">Choisir…</option>
+              <option>Communication</option>
+              <option>Finance</option>
+              <option>Financement EU</option>
+              <option>HR</option>
+              <option>IT tools</option>
+              <option>Legal</option>
+              <option>Market</option>
+              <option>Regulatory</option>
+              <option>Technologique</option>
+            </select>
+          </div>
+          <!-- Note -->
+          <div class="form-group">
+            <label class="form-label">Note</label>
+            <div class="note-selector" id="note-selector">
+              <div class="note-option A selected" data-val="A">A</div>
+              <div class="note-option B" data-val="B">B</div>
+              <div class="note-option q" data-val="?">?</div>
+            </div>
+            <input type="hidden" id="f-note" value="A" />
+          </div>
+          <!-- Prestataire -->
+          <div class="form-group full">
+            <label class="form-label">Nom du prestataire <span class="required">*</span></label>
+            <input type="text" class="form-input" id="f-prestataire" placeholder="ex. Elev8" required />
+          </div>
+          <!-- Service -->
+          <div class="form-group full">
+            <label class="form-label">Service <span class="required">*</span></label>
+            <input type="text" class="form-input" id="f-service" placeholder="ex. Branding, Comptabilité (Liège)…" required />
+          </div>
+          <div class="form-divider"></div>
+          <!-- Contact interne -->
+          <div class="form-group">
+            <label class="form-label">Contact interne IGNITY</label>
+            <input type="text" class="form-input" id="f-contact-interne" placeholder="ex. Marko" />
+          </div>
+          <!-- Contact externe -->
+          <div class="form-group">
+            <label class="form-label">Contact externe</label>
+            <input type="text" class="form-input" id="f-contact-externe" placeholder="Nom — email — tél" />
+          </div>
+          <!-- Références -->
+          <div class="form-group full">
+            <label class="form-label">Références & notes</label>
+            <textarea class="form-textarea" id="f-references" placeholder="ex. IGNITY, références clients, remarques qualité…"></textarea>
+          </div>
+        </div>
+        <div class="form-error-msg" id="form-error"></div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" id="form-cancel">Annuler</button>
+          <button type="submit" class="btn-submit" id="form-submit">＋ Ajouter le prestataire</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supabase JS SDK (auth + session management) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <script>
+    // ============================================================
+    // SUPABASE CONFIG
+    // Replace these values with your own Supabase project credentials.
+    // See the Configuration section at the bottom of the page.
+    // ============================================================
+    const SUPABASE_URL      = "https://nihhjscuhiqziyvlfmlf.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5paGhqc2N1aGlxeml5dmxmbWxmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNTAxODgsImV4cCI6MjA5MTcyNjE4OH0.VLyemJOvrFmBMIJPGBpdn9jFVVSHoq0lcebtivxqaMA";
+
+    const SUPABASE_CONFIGURED = SUPABASE_URL !== "" && SUPABASE_ANON_KEY !== "";
+
+    // ============================================================
+    // SUPABASE SDK CLIENT (used for auth)
+    // ============================================================
+    const sbClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // Current session access token — used in REST headers.
+    // Starts as anon key; upgraded to user token after login.
+    let currentToken = SUPABASE_ANON_KEY;
+
+    // ============================================================
+    // AUTH — INIT
+    // ============================================================
+    async function initAuth() {
+      if (!sbClient) {
+        // SDK not loaded (offline?) — skip auth gate
+        showApp();
+        loadData();
+        return;
+      }
+
+      // Let the SDK parse any OAuth callback tokens in the URL
+      const { data: { session }, error } = await sbClient.auth.getSession();
+
+      if (session) {
+        onSignedIn(session);
+      } else {
+        showAuthGate();
+      }
+
+      // Listen for future auth state changes (sign-in redirect, sign-out, token refresh)
+      sbClient.auth.onAuthStateChange((event, session) => {
+        if (session) {
+          onSignedIn(session);
+        } else if (event === 'SIGNED_OUT') {
+          onSignedOut();
+        }
+      });
+    }
+
+    function onSignedIn(session) {
+      currentToken = session.access_token;
+      const user = session.user;
+
+      // Populate user pill
+      const name = user.user_metadata?.full_name
+        || user.user_metadata?.name
+        || user.email
+        || 'Utilisateur';
+      const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('user-avatar').textContent = initials;
+      document.getElementById('user-name').textContent = name.split(' ')[0]; // first name only
+      document.getElementById('user-pill').style.display = 'flex';
+
+      showApp();
+
+      // Only load data once (avoid double-fetch on token refresh events)
+      if (!window._dataLoaded) {
+        window._dataLoaded = true;
+        loadData();
+      }
+    }
+
+    function onSignedOut() {
+      currentToken = SUPABASE_ANON_KEY;
+      window._dataLoaded = false;
+      document.getElementById('user-pill').style.display = 'none';
+      showAuthGate();
+    }
+
+    function showApp() {
+      document.getElementById('auth-gate').style.display = 'none';
+    }
+
+    function showAuthGate() {
+      document.getElementById('auth-gate').style.display = 'flex';
+    }
+
+    // Sign in with Microsoft (Azure)
+    document.getElementById('btn-signin-ms').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-signin-ms');
+      const errEl = document.getElementById('auth-error');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = '⏳ Redirection…';
+
+      try {
+        const { error } = await sbClient.auth.signInWithOAuth({
+          provider: 'azure',
+          options: {
+            scopes: 'email profile openid',
+            redirectTo: window.location.origin + window.location.pathname,
+          },
+        });
+        if (error) throw error;
+        // Browser will redirect — button stays disabled
+      } catch (err) {
+        errEl.textContent = 'Erreur de connexion : ' + (err.message || 'veuillez réessayer.');
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 21 21" fill="none"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg> Se connecter avec Microsoft`;
+      }
+    });
+
+    // Sign out
+    document.getElementById('btn-signout').addEventListener('click', async () => {
+      if (sbClient) await sbClient.auth.signOut();
+    });
+
+    // ============================================================
+    // FALLBACK DATA — displayed immediately if Supabase is not configured
+    // or if the network request fails.
+    // ============================================================
+    const PROVIDERS_DATA = [
+      // COMMUNICATION
+      { categorie: "Communication", service: "Branding", prestataire: "Elev8", note: "A", references: "Xavier Degraux", contact_interne: "Marko", contact_externe: "Carole Haine — carole@elev8.be" },
+      { categorie: "Communication", service: "Branding", prestataire: "Pictus Consulting", note: "A", references: "IGNITY", contact_interne: "Marko", contact_externe: "Emilie Colleye — emilie.colleye@pictusconsulting.be" },
+      { categorie: "Communication", service: "Graphisme, site web, branding", prestataire: "BBRNN", note: "A", references: "", contact_interne: "Marko", contact_externe: "Nicolas Bebronne" },
+      { categorie: "Communication", service: "Messaging", prestataire: "Thierry Gieseler", note: "A", references: "Wallifornia Music Tech", contact_interne: "Marko", contact_externe: "thierry@thierrygieseler.com" },
+      { categorie: "Communication", service: "Presse", prestataire: "Gosselin & De Walque", note: "A", references: "IGNITY", contact_interne: "Marko", contact_externe: "Florence Neirinckx" },
+      { categorie: "Communication", service: "Réseaux sociaux", prestataire: "Xavier Degraux", note: "A", references: "WE", contact_interne: "Marko", contact_externe: "xavier@degraux.be" },
+      { categorie: "Communication", service: "Réseaux sociaux", prestataire: "La Super Growth Boite", note: "A", references: "", contact_interne: "Marko", contact_externe: "Fabian Delhaxhe — fabian@lasupergrowthboite.com" },
+      { categorie: "Communication", service: "Site web", prestataire: "Unblur Studio", note: "B", references: "IGNITY (David pas convaincu)", contact_interne: "Marko", contact_externe: "Jeremy Bellemans — jeremy@unblur.studio — +32 496 82 61 55" },
+      { categorie: "Communication", service: "Vidéos, réseaux sociaux", prestataire: "Coco Bolo", note: "A", references: "IGNITY", contact_interne: "Marko", contact_externe: "Alixe Vuylsteke — alixe@coco-bolo.com" },
+      { categorie: "Communication", service: "Stratégie com et exécution", prestataire: "Advertype", note: "A", references: "", contact_interne: "Igor", contact_externe: "Florence Luycx" },
+      // FINANCE
+      { categorie: "Finance", service: "Assurances", prestataire: "Jorssen & Associés", note: "A", references: "", contact_interne: "", contact_externe: "David Jorssen — david@jorssen-associes.be — +32 495 21 43 42" },
+      { categorie: "Finance", service: "Assurances", prestataire: "Allia", note: "A", references: "Couvertures complexes et internationales", contact_interne: "David", contact_externe: "Yves Bril — Yves.Bril@allia.be — +32 476 45 08 45" },
+      { categorie: "Finance", service: "Assurances", prestataire: "Yves Pechard", note: "A", references: "Très bon généraliste pour l'entreprise", contact_interne: "David", contact_externe: "" },
+      { categorie: "Finance", service: "Banque", prestataire: "BNP Paribas Fortis Beaufays", note: "A", references: "Henrik Pizzio", contact_interne: "Fabrizio", contact_externe: "Sébastien François — sebastien.francois@bnpparibasfortis.com — +32 473 12 81 63" },
+      { categorie: "Finance", service: "Banque (Liège)", prestataire: "Belfius Liège Cité Ardente", note: "A", references: "", contact_interne: "David", contact_externe: "Sébastien Jacques — sebastien.jacques@mandat.belfius.be — +32 473 83 34 17" },
+      { categorie: "Finance", service: "Banque (Liège)", prestataire: "BNP Paribas Fortis Liège", note: "A", references: "", contact_interne: "David", contact_externe: "Catherine Jason — catherine.jason@bnpparibasfortis.com — +32 478 88 55 73" },
+      { categorie: "Finance", service: "Comptabilité (Bruxelles)", prestataire: "Beyond Counsel and Strategy", note: "A", references: "Phileole", contact_interne: "Vincent", contact_externe: "Kilian de Meur — bcs.srl@outlook.com — +32 485 02 26 54" },
+      { categorie: "Finance", service: "Comptabilité (Chimay, MSG)", prestataire: "Hop Business", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Deborah Lepage — deborah@hop.business — +32 477 65 29 66" },
+      { categorie: "Finance", service: "Comptabilité (Liège)", prestataire: "Financial Way", note: "A", references: "Livedrop", contact_interne: "Fabrizio", contact_externe: "Christophe Mathieu — cmathieu@financialway.be — +32 476 73 33 07" },
+      { categorie: "Finance", service: "Comptabilité (Liège)", prestataire: "Verdin et Associés", note: "A", references: "", contact_interne: "David", contact_externe: "" },
+      { categorie: "Finance", service: "Comptabilité (Liège)", prestataire: "Jacques et Associés", note: "A", references: "", contact_interne: "David, Pascal", contact_externe: "https://www.jacques-associes.be" },
+      { categorie: "Finance", service: "Comptabilité (LLN)", prestataire: "Argafin/Argaccount", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Arnaud Navez — arn@argafin.com — +32 474 984 611" },
+      { categorie: "Finance", service: "Expert Comptable", prestataire: "MY Experts", note: "A", references: "", contact_interne: "Fabrizio", contact_externe: "Maxime Lamesch — +32 496 31 88 44" },
+      { categorie: "Finance", service: "Gestion, valorisation, transmission", prestataire: "Gallys", note: "A", references: "", contact_interne: "Pascal", contact_externe: "Laurent Dasnois — laurent.dasnois@gallys.be" },
+      { categorie: "Finance", service: "Plan financier", prestataire: "Argafin/Argaccount", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Arnaud Navez — arn@argafin.com — +32 474 984 611" },
+      { categorie: "Finance", service: "Réviseur (Liège)", prestataire: "BDO", note: "A", references: "", contact_interne: "David", contact_externe: "https://www.bdo.be/fr-be/bureaux/battice" },
+      { categorie: "Finance", service: "Réviseur (Liège)", prestataire: "3R, Leboutte & Co", note: "A", references: "", contact_interne: "Fabrizio", contact_externe: "s.rahier@3rco.be — +32 478 54 74 19" },
+      // FINANCEMENT EU
+      { categorie: "Financement EU", service: "EIC principalement", prestataire: "LIRA", note: "A", references: "", contact_interne: "Angélique", contact_externe: "Emmanuelle Angione" },
+      { categorie: "Financement EU", service: "EIC principalement", prestataire: "ZAZ Ventures", note: "A", references: "CM4Cure", contact_interne: "Angélique", contact_externe: "Susana Oliveira — susana.oliveira@zazventures.com" },
+      { categorie: "Financement EU", service: "EIC principalement", prestataire: "Inspiralia", note: "A", references: "", contact_interne: "David", contact_externe: "inspiralia.com" },
+      { categorie: "Financement EU", service: "Horizon, EIC, Interreg", prestataire: "Moore", note: "A", references: "Pulso, ExeVir", contact_interne: "Angélique", contact_externe: "Kelly-Jane" },
+      { categorie: "Financement EU", service: "Interreg", prestataire: "ItineraConsult", note: "B", references: "CNP Saint Martin", contact_interne: "Angélique", contact_externe: "Manoëlle Joos — manoelle@itineraconsult.be — +32 477 44 34 39" },
+      // HR
+      { categorie: "HR", service: "Animation d'équipe", prestataire: "Convidencia", note: "A", references: "StarTech", contact_interne: "Estelle", contact_externe: "Michel Duchateau — +32 491 50 70 90" },
+      { categorie: "HR", service: "Animation d'équipe (agilité)", prestataire: "Pyxis", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Norman Deschauwer — +32 488 04 96 27" },
+      { categorie: "HR", service: "Animation d'équipe (gestion de projet)", prestataire: "Erudis", note: "A", references: "Botronics", contact_interne: "Estelle", contact_externe: "Didier Degreef — +32 473 33 51 06" },
+      { categorie: "HR", service: "Animation d'équipe (valeurs)", prestataire: "ID Solution", note: "A", references: "IGNITY", contact_interne: "Estelle", contact_externe: "Eric Lardinois & Aline" },
+      { categorie: "HR", service: "Payroll", prestataire: "GORH", note: "A", references: "Retours indirects positifs", contact_interne: "Estelle", contact_externe: "Amaury Hausman" },
+      { categorie: "HR", service: "Payroll", prestataire: "DynamikHR", note: "A", references: "Phileole", contact_interne: "Estelle", contact_externe: "Bérangère Bernard — berangere.bernard@dynamik.be" },
+      { categorie: "HR", service: "Payroll", prestataire: "Securex", note: "B", references: "Meilleur pour +15 FTE", contact_interne: "Estelle", contact_externe: "Bérangère Bernard — +32 10 77 00 78" },
+      { categorie: "HR", service: "Payroll et conseil R&D", prestataire: "Co-RH", note: "A", references: "Biocsol, Subalta, Atomnia", contact_interne: "Estelle", contact_externe: "Valerie Coddens — +32 498 16 87 50" },
+      { categorie: "HR", service: "Récompenses employés (warrants, ESOP)", prestataire: "Attentia", note: "A", references: "ExeVir", contact_interne: "Estelle", contact_externe: "Adil Ed-Denguir" },
+      { categorie: "HR", service: "Récompenses employés (plan cafétaria)", prestataire: "Payflip", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Jeroen Vlaminck — jeroen@payflip.be — +32 483 37 65 86" },
+      { categorie: "HR", service: "Récompenses employés (warrants, ESOP)", prestataire: "BlueTrees", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Arnaud Bruyninckx — arnaud.bruyninckx@bluetrees.be — +32 496 10 52 94" },
+      { categorie: "HR", service: "Recrutement profils PhD, ingénieurs", prestataire: "Adoc T", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Laurence Theunis — +32 471 02 62 23" },
+      { categorie: "HR", service: "Recrutement profils tech, CXO", prestataire: "PlusOne", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Sophie Gravy — +32 496 38 96 32" },
+      { categorie: "HR", service: "Recrutement tout profil", prestataire: "Adequatio", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Audrey Remacle — +32 476 98 20 63" },
+      // IT TOOLS
+      { categorie: "IT tools", service: "CRM", prestataire: "Folk", note: "A", references: "Pulse Foundation", contact_interne: "Marko", contact_externe: "julie@folk-email.com" },
+      { categorie: "IT tools", service: "CRM, gestion clients", prestataire: "Hubspot", note: "A", references: "Coperlink Premium", contact_interne: "Laurent", contact_externe: "Stefany Ludeña — sludena@hubspot.com" },
+      { categorie: "IT tools", service: "ERP", prestataire: "Odoo", note: "A", references: "", contact_interne: "Jean-Marc", contact_externe: "Cédric Heylen — cedric.heylen@odoo.com" },
+      { categorie: "IT tools", service: "ERP", prestataire: "SAP", note: "B", references: "", contact_interne: "Jean-Marc", contact_externe: "François Delmotte — francois.delmotte01@sap.com" },
+      { categorie: "IT tools", service: "ERP", prestataire: "Oracle", note: "B", references: "", contact_interne: "Jean-Marc", contact_externe: "Kanika Sambaur — kanika.sambaur@oracle.com" },
+      { categorie: "IT tools", service: "Gestion financière", prestataire: "Billit", note: "A", references: "", contact_interne: "Jean-Marc", contact_externe: "Tom Van Gaever — tom@billit.eu" },
+      { categorie: "IT tools", service: "Gestion financière", prestataire: "Accountable", note: "A", references: "", contact_interne: "Jean-Marc", contact_externe: "Alexis Eggermont — alexis@accountable.eu" },
+      // LEGAL
+      { categorie: "Legal", service: "Droit des sociétés et commercial", prestataire: "Deloitte Legal", note: "A", references: "Kando", contact_interne: "Robert", contact_externe: "Alexandre Pasdermadjian — alpasdermadjian@deloitte.com" },
+      { categorie: "Legal", service: "Droit commercial (contrats)", prestataire: "Matray", note: "A", references: "", contact_interne: "Pascal", contact_externe: "Thibaut Matray — thibaut.matray@matray.be" },
+      { categorie: "Legal", service: "Droit commercial (deals), PI", prestataire: "Janson", note: "A", references: "IGNITY", contact_interne: "Pascal", contact_externe: "Mireille Buydens" },
+      { categorie: "Legal", service: "Droit commercial (deals)", prestataire: "Acteo", note: "A", references: "", contact_interne: "David", contact_externe: "Thameur Ellouze — thameur.ellouze@acteo.be" },
+      { categorie: "Legal", service: "Droit d'auteur", prestataire: "Lexena", note: "A", references: "", contact_interne: "Laurent", contact_externe: "Jennifer Santos — j.santos@lexena.eu — +32 2 486 09 07" },
+      { categorie: "Legal", service: "Droit des sociétés", prestataire: "Mosal", note: "A", references: "Premium", contact_interne: "Pascal", contact_externe: "Roman Aydogdu" },
+      { categorie: "Legal", service: "Droit des sociétés", prestataire: "Avroy", note: "A", references: "VentureLab", contact_interne: "Pascal", contact_externe: "Florian Ernotte — florian@avroy.be — +32 4 295 53 35" },
+      { categorie: "Legal", service: "Droit des sociétés", prestataire: "Defenso", note: "A", references: "VentureLab", contact_interne: "Igor", contact_externe: "Samuel van Durme" },
+      { categorie: "Legal", service: "Droit des sociétés", prestataire: "e2law", note: "A", references: "inMersiv", contact_interne: "Robert", contact_externe: "Quentin de Bournonville — qdebournonville@e2.law" },
+      { categorie: "Legal", service: "Faillites", prestataire: "Lexlitis", note: "A", references: "Didier Reynders", contact_interne: "Igor", contact_externe: "André Renette" },
+      { categorie: "Legal", service: "Droit social", prestataire: "Yunity", note: "A", references: "IGNITY", contact_interne: "Pascal", contact_externe: "Alexandre Mignon — alexandre.mignon@younity.be — +32 2 880 77 89" },
+      { categorie: "Legal", service: "Droit social", prestataire: "Matray", note: "A", references: "IGNITY", contact_interne: "Pascal", contact_externe: "Thibaut Matray — thibaut.matray@matray.be" },
+      { categorie: "Legal", service: "Droit social", prestataire: "Unusuyan", note: "A", references: "Prix start-up acceptables (200€/h)", contact_interne: "Estelle", contact_externe: "Davit Unusuyan — +32 486 30 97 27" },
+      { categorie: "Legal", service: "Notaire", prestataire: "Néonotaires", note: "A", references: "", contact_interne: "Pascal", contact_externe: "jeanmichel.gauthy@belnot.be" },
+      { categorie: "Legal", service: "Notaire", prestataire: "Ryelandt", note: "A", references: "", contact_interne: "Igor", contact_externe: "sonia.ryelandt@belnot.be" },
+      { categorie: "Legal", service: "Propriété intellectuelle", prestataire: "Calysta", note: "B", references: "Aquilon, APO-GEE (prix moins transparent)", contact_interne: "Fabrizio/David", contact_externe: "Ludivine Coulon — ludivine.coulon@calysta.eu" },
+      { categorie: "Legal", service: "Propriété intellectuelle", prestataire: "Icosa", note: "A", references: "Aquilon (respect délais, prix transparents, réseau international)", contact_interne: "Fabrizio/David", contact_externe: "Caroline de Mareuil-Villette — cdm@icosa.fr" },
+      { categorie: "Legal", service: "Propriété intellectuelle", prestataire: "Pecher & Partners", note: "B", references: "Prix compétitifs start-ups", contact_interne: "Fabrizio/David", contact_externe: "Thierry Debled — thierry.debled@pecherandpartners.be" },
+      { categorie: "Legal", service: "Propriété intellectuelle", prestataire: "De Clercq & Partners", note: "A", references: "Premium", contact_interne: "Fabrizio", contact_externe: "Lisbeth" },
+      { categorie: "Legal", service: "M&A, levée de fonds", prestataire: "Beyond Law Firm", note: "?", references: "AgriCells, Kazidomi", contact_interne: "Marko", contact_externe: "Thomas Daenen — tda@beyond-lawfirm.com — +32 472 561 444" },
+      { categorie: "Legal", service: "M&A, levée de fonds", prestataire: "Acteo", note: "A", references: "", contact_interne: "David", contact_externe: "Jean-Luc Wuidard — jean-luc.wuidard@acteo.be — +32 477 466 145" },
+      { categorie: "Legal", service: "M&A, levée de fonds", prestataire: "Deloitte", note: "A", references: "Kando", contact_interne: "Robert", contact_externe: "Alexandre Pasdermadjian — alpasdermadjian@deloitte.com" },
+      // MARKET
+      { categorie: "Market", service: "Consulting, Formations ventes", prestataire: "HIKE UP", note: "B", references: "CRL Booster", contact_interne: "Laurent", contact_externe: "s.archambeau@hike-up.be" },
+      { categorie: "Market", service: "Consulting, Formations ventes", prestataire: "Xavierdegraux", note: "A", references: "CRL Booster, APO-GEE", contact_interne: "Laurent", contact_externe: "xavier@degraux.be" },
+      { categorie: "Market", service: "Consulting, Formations ventes", prestataire: "Oxymore", note: "A", references: "Très bons retours variés", contact_interne: "Laurent", contact_externe: "xavier.teichmann@oxymorecompany.com" },
+      { categorie: "Market", service: "Consulting, Formations ventes, audit", prestataire: "MindYour Business", note: "A", references: "CRL Booster", contact_interne: "Laurent", contact_externe: "david@keepgrowing.fr" },
+      { categorie: "Market", service: "Consulting, Formations ventes", prestataire: "Wave4Growth", note: "A", references: "Nomics, Radiomics, Dermatoo + CRL Booster", contact_interne: "David", contact_externe: "Yves Blandiaux — yves@wave4growth.com — +32 478 681 122" },
+      { categorie: "Market", service: "Etudes de marché", prestataire: "EKLO", note: "A", references: "Processus de sélection IGNITY", contact_interne: "Pascal", contact_externe: "Xavier Mouvet" },
+      { categorie: "Market", service: "Etudes de marché (life sciences, défense)", prestataire: "Alcimed", note: "A", references: "IGNITY", contact_interne: "Pascal", contact_externe: "Diane Deville — Diane.DEVILLE@alcimed.com" },
+      { categorie: "Market", service: "Etudes de marché, BD international", prestataire: "Beyon Consulting", note: "A", references: "Cylix, Exo Biologics, Xpress", contact_interne: "David", contact_externe: "Muriel Ancion — +32 478 95 05 06" },
+      { categorie: "Market", service: "Etudes de marché quantitatives", prestataire: "IntoTheMinds", note: "A", references: "IGNITY", contact_interne: "Pascal", contact_externe: "Pierre-Nicolas Schwab — pn@intotheminds.com" },
+      { categorie: "Market", service: "Formations ventes", prestataire: "Pyrus", note: "A", references: "CRL Booster", contact_interne: "Laurent", contact_externe: "info@pyrus-training.be" },
+      { categorie: "Market", service: "Formations ventes, Copywriting", prestataire: "Guilbert", note: "A", references: "CRL Booster", contact_interne: "Laurent", contact_externe: "pierre.guilbert@patios.be" },
+      { categorie: "Market", service: "Go2market Life sciences", prestataire: "Sales Attitude", note: "A", references: "Abscint, Radiomics, Fertiga", contact_interne: "Angélique", contact_externe: "Clémence Denis Beslin" },
+      // REGULATORY
+      { categorie: "Regulatory", service: "Certifications ISO", prestataire: "Qsquare", note: "A", references: "", contact_interne: "Laurent", contact_externe: "Frédéric Wilkem" },
+      { categorie: "Regulatory", service: "Certifications ISO", prestataire: "Approach", note: "A", references: "", contact_interne: "Laurent", contact_externe: "Laurent Deheyer" },
+      { categorie: "Regulatory", service: "Consultant qualité", prestataire: "Act & Go Quality", note: "A", references: "IGNITY", contact_interne: "Fabrizio", contact_externe: "Barbara Campo" },
+      { categorie: "Regulatory", service: "MDR", prestataire: "Covartim", note: "B", references: "Qualité variable (privilégier seniors)", contact_interne: "Fabrizio", contact_externe: "Kyun Thibaut — kthibaut@covartim.com" },
+      { categorie: "Regulatory", service: "MDR", prestataire: "Qserve", note: "A", references: "Premium", contact_interne: "Fabrizio", contact_externe: "Bernard" },
+      { categorie: "Regulatory", service: "MDR - SaaS as MD", prestataire: "Sparta Care", note: "A", references: "", contact_interne: "Fabrizio", contact_externe: "Elisa Negra" },
+      { categorie: "Regulatory", service: "MDR Consultance", prestataire: "Qualix Belgium", note: "A", references: "", contact_interne: "Fabrizio", contact_externe: "Ruth Beckers — ruth.beckers@qualix.be" },
+      { categorie: "Regulatory", service: "Qualité, certifications ISO", prestataire: "Elea Conseil", note: "A", references: "TRL Booster ISO. 9001-14001-45001-27001 RGPD", contact_interne: "Laurent", contact_externe: "Florence Lacrosse — florence.lacrosse@eleaconseil.eu — +32 477 77 42 42" },
+      // TECHNOLOGIQUE
+      { categorie: "Technologique", service: "Design et électronique (TRL4-9)", prestataire: "Dekimo", note: "?", references: "Veoware, Dalemans, Sailsense, NCS", contact_interne: "Vincent", contact_externe: "Didier Miller — +32 471 52 34 10" },
+      { categorie: "Technologique", service: "Design et électronique, mécanique (TRL4-7)", prestataire: "Quimesis", note: "B", references: "Bon retours, suivi strict nécessaire", contact_interne: "Vincent", contact_externe: "Cedric Eloy — cedric@quimesis.be" },
+      { categorie: "Technologique", service: "Design et mécanique (TRL1-7)", prestataire: "Futurewave", note: "B", references: "Bon retours, suivi strict nécessaire", contact_interne: "Vincent", contact_externe: "Cédric De Bellefroid — cedric@futurewave.design" },
+      { categorie: "Technologique", service: "Electronique (TRL3-6)", prestataire: "Multitel", note: "B", references: "", contact_interne: "Robert", contact_externe: "Anne-Sophie Bridoux — bridoux@multitel.be" },
+      { categorie: "Technologique", service: "Electronique (TRL4-9)", prestataire: "ATLR Engineering", note: "B", references: "", contact_interne: "Robert", contact_externe: "Maxime Pepi — mpepi@atlr-engineering.com" },
+      { categorie: "Technologique", service: "Electronique (TRL4-9)", prestataire: "Altaneos", note: "A", references: "", contact_interne: "Robert, David", contact_externe: "Christophe Niclaes — cniclaes@altaneos.com" },
+      { categorie: "Technologique", service: "Electronique (TRL7-9)", prestataire: "Thelis", note: "A", references: "", contact_interne: "Robert", contact_externe: "Frederic Peters" },
+      { categorie: "Technologique", service: "IA (document processing)", prestataire: "Skwiz", note: "A", references: "", contact_interne: "Robert", contact_externe: "Kevin Françoisse — kevin@skwiz.ai" },
+      { categorie: "Technologique", service: "IA (LLM)", prestataire: "Sagacify", note: "A", references: "", contact_interne: "Robert", contact_externe: "Arnaud De Decker — arnaud@sagacify.com" },
+      { categorie: "Technologique", service: "IA (machine learning, LLM)", prestataire: "B12 Consulting", note: "A", references: "", contact_interne: "Robert", contact_externe: "Caroline Vandenplas — caroline.vandenplas@b12-consulting.com" },
+      { categorie: "Technologique", service: "IA/IT (généraliste)", prestataire: "Euranova", note: "A", references: "Admin IGNITY", contact_interne: "Robert", contact_externe: "Eric Delacroix" },
+      { categorie: "Technologique", service: "IT (TRL3-6)", prestataire: "CETIC", note: "B", references: "", contact_interne: "Robert", contact_externe: "Damien Hubaux — damien.hubaux@cetic.be" },
+      { categorie: "Technologique", service: "Laboratoires de tests (Climatique)", prestataire: "Eliosys", note: "A", references: "IGNITY Lien", contact_interne: "Vincent", contact_externe: "Julien Thiry" },
+      { categorie: "Technologique", service: "Mécatronique (TRL4-9)", prestataire: "Cilyx", note: "A", references: "", contact_interne: "Robert", contact_externe: "Gregory Reischinlg" },
+      { categorie: "Technologique", service: "Microfabrication (TRL3-6)", prestataire: "Sirris", note: "B", references: "", contact_interne: "Robert", contact_externe: "Olivier Gramaccia — olivier.gramaccia@sirris.be" },
+      { categorie: "Technologique", service: "Optomécanique (TRL3-9)", prestataire: "Lambda X", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Olivier Dupont" },
+      { categorie: "Technologique", service: "Production mécanique (TRL1-7)", prestataire: "Corematic Europe", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Quentin Rafray" },
+      { categorie: "Technologique", service: "Production mécanique (TRL6-9)", prestataire: "De Simone", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Frederic Sente" },
+      { categorie: "Technologique", service: "Design et électronique, mécanique (TRL3-7)", prestataire: "Alteris Technologies", note: "A", references: "", contact_interne: "Robert", contact_externe: "Hugues Libotte" },
+    ];
+
+    // ============================================================
+    // CATEGORY COLORS
+    // ============================================================
+    const CAT_COLORS = {
+      "Communication":  { bg: "rgba(123,97,255,0.18)",  color: "#B8A9FF", border: "rgba(123,97,255,0.35)" },
+      "Finance":        { bg: "rgba(0,184,162,0.18)",   color: "#5DD6CC", border: "rgba(0,184,162,0.35)" },
+      "Financement EU": { bg: "rgba(245,166,35,0.18)",  color: "#F5C96B", border: "rgba(245,166,35,0.35)" },
+      "HR":             { bg: "rgba(233,30,140,0.18)",  color: "#F780C3", border: "rgba(233,30,140,0.35)" },
+      "IT tools":       { bg: "rgba(0,170,255,0.18)",   color: "#70CFFF", border: "rgba(0,170,255,0.35)" },
+      "Legal":          { bg: "rgba(255,107,53,0.18)",  color: "#FF9E7A", border: "rgba(255,107,53,0.35)" },
+      "Market":         { bg: "rgba(76,175,80,0.18)",   color: "#88D98C", border: "rgba(76,175,80,0.35)" },
+      "Regulatory":     { bg: "rgba(156,39,176,0.18)",  color: "#D06EE8", border: "rgba(156,39,176,0.35)" },
+      "Technologique":  { bg: "rgba(33,150,243,0.18)",  color: "#80C8F8", border: "rgba(33,150,243,0.35)" },
+    };
+
+    function getCatStyle(cat) {
+      const c = CAT_COLORS[cat] || { bg:"rgba(255,255,255,0.1)", color:"rgba(255,255,255,0.7)", border:"rgba(255,255,255,0.2)" };
+      return `background:${c.bg};color:${c.color};border:1px solid ${c.border};`;
+    }
+
+    // ============================================================
+    // SUPABASE REST HELPERS
+    // ============================================================
+    function sbHeaders() {
+      return {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + currentToken,   // user JWT after login, anon key otherwise
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation',
+      };
+    }
+
+    async function sbFetchAll() {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/providers?select=*&order=created_at.asc`,
+        { headers: sbHeaders() }
+      );
+      if (!res.ok) throw new Error(`Supabase fetch error ${res.status}`);
+      return res.json();
+    }
+
+    async function sbInsert(row) {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/providers`,
+        { method: 'POST', headers: sbHeaders(), body: JSON.stringify(row) }
+      );
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(err);
+      }
+      return res.json();
+    }
+
+    async function sbSetArchived(id, archived) {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/providers?id=eq.${id}`,
+        { method: 'PATCH', headers: sbHeaders(), body: JSON.stringify({ archived }) }
+      );
+      if (!res.ok) throw new Error(`Supabase archive error ${res.status}`);
+    }
+
+    // ============================================================
+    // ARCHIVE — localStorage helpers
+    // ============================================================
+    const LS_ARCHIVE_KEY = 'ignity_archived_ids';
+
+    function loadArchivedFromLS() {
+      try { return new Set(JSON.parse(localStorage.getItem(LS_ARCHIVE_KEY) || '[]')); }
+      catch { return new Set(); }
+    }
+
+    function saveArchivedToLS(set) {
+      localStorage.setItem(LS_ARCHIVE_KEY, JSON.stringify([...set]));
+    }
+
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function extractEmail(text) {
+      const m = (text||'').match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/);
+      return m ? m[0] : null;
+    }
+
+    function linkifyContact(text) {
+      if (!text) return '';
+      return escapeHTML(text)
+        .replace(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g, m => `<a href="mailto:${m}">${m}</a>`)
+        .replace(/(https?:\/\/[^\s<]+)/g, m => `<a href="${m}" target="_blank" rel="noopener">${m}</a>`);
+    }
+
+    function contactFirstLine(text, maxLen = 58) {
+      if (!text) return '';
+      const first = text.split('\n').map(l => l.trim()).find(l => l) || '';
+      return first.length > maxLen ? first.slice(0, maxLen) + '…' : first;
+    }
+
+    // ============================================================
+    // STATE
+    // ============================================================
+    let allProviders = [];
+    let activeCategories = new Set();
+    let activeNotes = new Set();
+    let searchQuery = '';
+    let archivedIds = loadArchivedFromLS();   // Set of provider id (number) or prestataire name (string)
+    let showArchived = false;
+
+    // ============================================================
+    // INIT WITH DATA
+    // ============================================================
+    function initWithData(providers, source) {
+      allProviders = providers;
+
+      // Sync archived state from Supabase rows (column archived = true)
+      if (source === 'supabase') {
+        const sbArchived = new Set(
+          providers.filter(p => p.archived === true).map(p => p.id)
+        );
+        // Merge with localStorage (covers local-only / offline edits)
+        const lsArchived = loadArchivedFromLS();
+        archivedIds = new Set([...sbArchived, ...lsArchived]);
+      } else {
+        archivedIds = loadArchivedFromLS();
+      }
+
+      const badge = document.getElementById('data-badge');
+      if (source === 'supabase') {
+        badge.className = 'live'; badge.textContent = '● Base de données live';
+      } else if (source === 'fallback') {
+        badge.className = 'fallback'; badge.textContent = '⚠ Données locales';
+      }
+
+      updateCounters();
+      buildCatFilters(providers);
+      renderCards();
+    }
+
+    function getProviderId(p) {
+      // Numeric id from Supabase, or fallback to prestataire name for local data
+      return p.id != null ? p.id : p.prestataire;
+    }
+
+    function updateCounters() {
+      const active = allProviders.filter(p => !archivedIds.has(getProviderId(p))).length;
+      document.getElementById('total-count').textContent = active;
+      document.getElementById('archive-count').textContent = archivedIds.size;
+    }
+
+    // ============================================================
+    // CATEGORY FILTERS
+    // ============================================================
+    function buildCatFilters(providers) {
+      const cats = [...new Set(providers.map(p => p.categorie).filter(Boolean))].sort();
+      const container = document.getElementById('cat-filters');
+      container.innerHTML = '';
+      cats.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-pill';
+        btn.textContent = cat;
+        btn.dataset.cat = cat;
+        const c = CAT_COLORS[cat];
+        btn.addEventListener('click', () => toggleCategory(cat, btn, c || null));
+        container.appendChild(btn);
+      });
+    }
+
+    function toggleCategory(cat, btn, c) {
+      if (activeCategories.has(cat)) {
+        activeCategories.delete(cat);
+        btn.classList.remove('active');
+        btn.style.cssText = '';
+      } else {
+        activeCategories.add(cat);
+        btn.classList.add('active');
+        if (c) { btn.style.background = c.bg; btn.style.color = c.color; btn.style.borderColor = c.color; }
+      }
+      renderCards();
+    }
+
+    // Note pills
+    document.querySelectorAll('.note-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const note = btn.dataset.note;
+        if (activeNotes.has(note)) { activeNotes.delete(note); btn.classList.remove('active'); }
+        else { activeNotes.add(note); btn.classList.add('active'); }
+        renderCards();
+      });
+    });
+
+    // Search
+    document.getElementById('search-input').addEventListener('input', e => {
+      searchQuery = e.target.value.toLowerCase();
+      renderCards();
+    });
+
+    // Reset
+    function resetFilters() {
+      activeCategories.clear(); activeNotes.clear(); searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.querySelectorAll('.cat-pill').forEach(b => { b.classList.remove('active'); b.style.cssText = ''; });
+      document.querySelectorAll('.note-pill').forEach(b => b.classList.remove('active'));
+      renderCards();
+    }
+    document.getElementById('reset-btn').addEventListener('click', resetFilters);
+
+    // ============================================================
+    // FILTER & RENDER
+    // ============================================================
+    function getFiltered() {
+      return allProviders.filter(p => {
+        // Archive gate: only show rows matching current view mode
+        const isArchived = archivedIds.has(getProviderId(p));
+        if (showArchived !== isArchived) return false;
+
+        if (activeCategories.size > 0 && !activeCategories.has(p.categorie)) return false;
+        if (activeNotes.size > 0 && !activeNotes.has(p.note)) return false;
+        if (searchQuery) {
+          const h = [p.prestataire, p.service, p.categorie, p.references, p.contact_interne, p.contact_externe].join(' ').toLowerCase();
+          if (!h.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCards() {
+      const filtered = getFiltered();
+      const grid = document.getElementById('providers-grid');
+      grid.innerHTML = '';
+
+      const noun = showArchived ? 'archivé' : 'trouvé';
+      document.getElementById('results-count').innerHTML =
+        `<strong>${filtered.length}</strong> prestataire${filtered.length !== 1 ? 's' : ''} ${noun}${filtered.length !== 1 && !showArchived ? 's' : ''}`;
+
+      if (filtered.length === 0) {
+        const el = document.createElement('div');
+        el.className = 'empty-state';
+        if (showArchived) {
+          el.innerHTML = `<div class="empty-icon">📦</div><h3>Aucune archive</h3><p>Vous n'avez archivé aucun prestataire pour l'instant.</p>`;
+        } else {
+          el.innerHTML = `<div class="empty-icon">🔎</div><h3>Aucun résultat</h3><p>Aucun prestataire ne correspond à vos critères.</p><button class="empty-reset-btn" onclick="resetFilters()">Réinitialiser</button>`;
+        }
+        grid.appendChild(el);
+        return;
+      }
+
+      filtered.forEach((p, i) => {
+        const card = document.createElement('div');
+        card.className = showArchived ? 'card is-archived' : 'card';
+        card.style.animationDelay = `${Math.min(i * 25, 400)}ms`;
+        card.innerHTML = buildCardHTML(p);
+        card.addEventListener('click', () => openDetailModal(p));
+        grid.appendChild(card);
+      });
+    }
+
+    function buildCardHTML(p) {
+      const noteKey = p.note === '?' ? 'q' : (p.note || '');
+      const noteLabel = p.note || '?';
+      let rows = '';
+      if (p.contact_interne) rows += `<div class="card-row"><span class="card-row-icon">👤</span><span>${escapeHTML(p.contact_interne)}</span></div>`;
+      if (p.contact_externe) rows += `<div class="card-row"><span class="card-row-icon">📬</span><span>${linkifyContact(contactFirstLine(p.contact_externe))}</span></div>`;
+      const refs = p.references ? `<div class="card-refs"><span>★</span><span>${escapeHTML(p.references)}</span></div>` : '';
+      const archivedTag = showArchived ? `<span class="archived-tag">Archivé</span>` : '';
+      return `
+        <div class="card-header">
+          <div class="card-name">${escapeHTML(p.prestataire)}</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${archivedTag}<span class="note-badge ${noteKey}">${noteLabel}</span></div>
+        </div>
+        <div class="card-meta">
+          <span class="cat-badge" style="${getCatStyle(p.categorie)}">${escapeHTML(p.categorie)}</span>
+          <span class="card-service">${escapeHTML(p.service)}</span>
+        </div>
+        <div class="card-details">${rows}${refs}</div>`;
+    }
+
+    // ============================================================
+    // DETAIL MODAL
+    // ============================================================
+    function openDetailModal(p) {
+      const noteKey = p.note === '?' ? 'q' : (p.note || '');
+      const email = extractEmail(p.contact_externe || '');
+      let sections = `<div class="modal-section"><div class="modal-section-label">Service</div><div class="modal-section-value">${escapeHTML(p.service)}</div></div>`;
+      if (p.contact_interne) sections += `<div class="modal-section"><div class="modal-section-label">Contact interne IGNITY</div><div class="modal-section-value">👤 ${escapeHTML(p.contact_interne)}</div></div>`;
+      if (p.contact_externe) {
+        const lines = p.contact_externe.split('\n').map(l=>l.trim()).filter(l=>l).map(linkifyContact).join('<br>');
+        sections += `<div class="modal-section"><div class="modal-section-label">Contact externe</div><div class="modal-section-value">${lines}</div></div>`;
+      }
+      if (p.references) sections += `<div class="modal-section"><div class="modal-section-label">Références & notes</div><div class="modal-section-value">${escapeHTML(p.references)}</div></div>`;
+
+      const copyBtn = email ? `<button class="copy-btn" id="copy-email-btn" data-email="${email}">📋 Copier l'email</button>` : '';
+      const isArchived = archivedIds.has(getProviderId(p));
+      const archiveBtn = isArchived
+        ? `<button class="btn-archive-action restore" id="modal-restore-btn">↩ Restaurer</button>`
+        : `<button class="btn-archive-action archive" id="modal-archive-btn">📦 Archiver</button>`;
+
+      document.getElementById('detail-content').innerHTML = `
+        <div class="modal-name">${escapeHTML(p.prestataire)}</div>
+        <div class="modal-meta">
+          <span class="cat-badge" style="${getCatStyle(p.categorie)}">${escapeHTML(p.categorie)}</span>
+          <span class="note-badge ${noteKey}" style="align-self:center">${p.note || '?'}</span>
+          ${isArchived ? '<span class="archived-tag">Archivé</span>' : ''}
+        </div>
+        <div class="modal-divider"></div>
+        ${sections}
+        <div class="modal-actions">
+          ${copyBtn}
+          ${archiveBtn}
+        </div>`;
+
+      if (email) {
+        document.getElementById('copy-email-btn').addEventListener('click', function() {
+          navigator.clipboard.writeText(this.dataset.email).then(() => {
+            this.classList.add('copied'); this.textContent = '✓ Copié !';
+            setTimeout(() => { this.classList.remove('copied'); this.innerHTML = "📋 Copier l'email"; }, 2000);
+          });
+        });
+      }
+
+      if (isArchived) {
+        document.getElementById('modal-restore-btn').addEventListener('click', () => toggleArchive(p, false));
+      } else {
+        document.getElementById('modal-archive-btn').addEventListener('click', () => toggleArchive(p, true));
+      }
+
+      openOverlay('detail-overlay');
+    }
+
+    document.getElementById('detail-close').addEventListener('click', () => closeOverlay('detail-overlay'));
+    document.getElementById('detail-overlay').addEventListener('click', e => { if (e.target.id === 'detail-overlay') closeOverlay('detail-overlay'); });
+
+    // ============================================================
+    // ARCHIVE / RESTORE LOGIC
+    // ============================================================
+    async function toggleArchive(p, archive) {
+      const id = getProviderId(p);
+      if (archive) {
+        archivedIds.add(id);
+      } else {
+        archivedIds.delete(id);
+      }
+      saveArchivedToLS(archivedIds);
+
+      // Optimistic UI update
+      closeOverlay('detail-overlay');
+      updateCounters();
+      renderCards();
+
+      // Sync to Supabase in background
+      if (SUPABASE_CONFIGURED && p.id != null) {
+        try {
+          await sbSetArchived(p.id, archive);
+        } catch (err) {
+          console.warn('Archive sync to Supabase failed (saved locally):', err.message);
+        }
+      }
+    }
+
+    // Archive view toggle
+    function enterArchiveMode() {
+      showArchived = true;
+      document.getElementById('archive-mode-bar').style.display = 'flex';
+      document.getElementById('btn-show-archive').style.display = 'none';
+      document.getElementById('btn-add').style.display = 'none';
+      renderCards();
+    }
+
+    function leaveArchiveMode() {
+      showArchived = false;
+      document.getElementById('archive-mode-bar').style.display = 'none';
+      document.getElementById('btn-show-archive').style.display = 'flex';
+      document.getElementById('btn-add').style.display = 'flex';
+      renderCards();
+    }
+
+    document.getElementById('btn-show-archive').addEventListener('click', enterArchiveMode);
+    document.getElementById('btn-leave-archive').addEventListener('click', leaveArchiveMode);
+
+    // ============================================================
+    // ADD FORM MODAL
+    // ============================================================
+    let selectedNote = 'A';
+
+    document.getElementById('btn-add').addEventListener('click', () => {
+      resetForm();
+      openOverlay('form-overlay');
+    });
+
+    document.getElementById('form-close').addEventListener('click', () => closeOverlay('form-overlay'));
+    document.getElementById('form-cancel').addEventListener('click', () => closeOverlay('form-overlay'));
+    document.getElementById('form-overlay').addEventListener('click', e => { if (e.target.id === 'form-overlay') closeOverlay('form-overlay'); });
+
+    // Note selector
+    document.getElementById('note-selector').addEventListener('click', e => {
+      const opt = e.target.closest('.note-option');
+      if (!opt) return;
+      document.querySelectorAll('.note-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedNote = opt.dataset.val;
+      document.getElementById('f-note').value = selectedNote;
+    });
+
+    function resetForm() {
+      document.getElementById('add-form').reset();
+      document.getElementById('form-error').style.display = 'none';
+      document.getElementById('form-success').style.display = 'none';
+      document.getElementById('form-submit').disabled = false;
+      document.getElementById('form-submit').innerHTML = '＋ Ajouter le prestataire';
+      document.querySelectorAll('.form-input.error, .form-select.error').forEach(el => el.classList.remove('error'));
+      // Reset note selector
+      selectedNote = 'A';
+      document.querySelectorAll('.note-option').forEach(o => o.classList.toggle('selected', o.dataset.val === 'A'));
+      document.getElementById('f-note').value = 'A';
+    }
+
+    document.getElementById('add-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const errorEl = document.getElementById('form-error');
+      errorEl.style.display = 'none';
+      document.querySelectorAll('.form-input.error, .form-select.error').forEach(el => el.classList.remove('error'));
+
+      const cat = document.getElementById('f-categorie').value.trim();
+      const prest = document.getElementById('f-prestataire').value.trim();
+      const svc = document.getElementById('f-service').value.trim();
+
+      let valid = true;
+      if (!cat)  { document.getElementById('f-categorie').classList.add('error'); valid = false; }
+      if (!prest){ document.getElementById('f-prestataire').classList.add('error'); valid = false; }
+      if (!svc)  { document.getElementById('f-service').classList.add('error'); valid = false; }
+
+      if (!valid) {
+        errorEl.textContent = 'Veuillez remplir les champs obligatoires (*)';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      const newProvider = {
+        categorie:        cat,
+        service:          svc,
+        prestataire:      prest,
+        note:             document.getElementById('f-note').value || 'A',
+        references:       document.getElementById('f-references').value.trim(),
+        contact_interne:  document.getElementById('f-contact-interne').value.trim(),
+        contact_externe:  document.getElementById('f-contact-externe').value.trim(),
+      };
+
+      const submitBtn = document.getElementById('form-submit');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '⏳ Enregistrement…';
+
+      if (SUPABASE_CONFIGURED) {
+        try {
+          const inserted = await sbInsert(newProvider);
+          const record = Array.isArray(inserted) ? inserted[0] : inserted;
+          allProviders.push(record || newProvider);
+          document.getElementById('total-count').textContent = allProviders.length;
+          buildCatFilters(allProviders);
+          renderCards();
+          document.getElementById('form-success').style.display = 'flex';
+          submitBtn.innerHTML = '✓ Ajouté !';
+          setTimeout(() => closeOverlay('form-overlay'), 1800);
+        } catch (err) {
+          errorEl.textContent = 'Erreur lors de l\'enregistrement. Vérifiez la configuration Supabase.';
+          errorEl.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '＋ Ajouter le prestataire';
+        }
+      } else {
+        // No Supabase — add to local list only (session memory)
+        allProviders.push(newProvider);
+        document.getElementById('total-count').textContent = allProviders.length;
+        buildCatFilters(allProviders);
+        renderCards();
+        document.getElementById('form-success').style.display = 'flex';
+        document.getElementById('form-success').textContent = '✅ Ajouté localement (Supabase non configuré — non persisté)';
+        submitBtn.innerHTML = '✓ Ajouté !';
+        setTimeout(() => closeOverlay('form-overlay'), 1800);
+      }
+    });
+
+    // ============================================================
+    // OVERLAY HELPERS
+    // ============================================================
+    function openOverlay(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeOverlay(id) {
+      document.getElementById(id).classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeOverlay('detail-overlay');
+        closeOverlay('form-overlay');
+      }
+    });
+
+    // ============================================================
+    // CONFIG TOGGLE
+    // ============================================================
+    document.getElementById('config-toggle').addEventListener('click', () => {
+      const body = document.getElementById('config-body');
+      body.classList.toggle('open');
+      document.getElementById('config-toggle').textContent =
+        body.classList.contains('open') ? '🔧 Masquer la configuration' : '🔧 Configuration Supabase';
+    });
+
+    // ============================================================
+    // LOAD DATA
+    // ============================================================
+    async function loadData() {
+      // Always render local fallback immediately
+      initWithData(PROVIDERS_DATA, 'fallback');
+
+      if (!SUPABASE_CONFIGURED) return;
+
+      // Attempt to load from Supabase
+      try {
+        const rows = await sbFetchAll();
+        if (rows && rows.length > 0) {
+          initWithData(rows, 'supabase');
+        }
+      } catch (err) {
+        console.warn('Supabase load failed, showing local data:', err.message);
+      }
+    }
+
+    // Kick everything off via auth check
+    initAuth();
+  </script>
+
+</body>
+</html>

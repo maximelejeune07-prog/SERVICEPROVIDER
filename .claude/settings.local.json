@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Claude_Preview__preview_start",
+      "Bash(where node:*)",
+      "Bash(where python:*)",
+      "Bash(where python3:*)",
+      "WebFetch(domain:docs.google.com)",
+      "WebFetch(domain:doc-00-c8-sheets.googleusercontent.com)",
+      "Bash(node -e \"console.log\\('ok'\\)\")",
+      "Bash(npx --version)",
+      "Bash(py --version)",
+      "Bash(powershell -Command \"Get-Command node,python,python3,php,ruby 2>/dev/null | Select-Object Name,Source\")",
+      "Bash(powershell -Command \"node --version\")",
+      "Bash(powershell -Command \"\\(Get-Command node\\).Source\")",
+      "Bash(powershell.exe -Command ':*)",
+      "Bash(powershell.exe -ExecutionPolicy Bypass -Command ':*)",
+      "Bash(powershell.exe -ExecutionPolicy Bypass -File \"C:\\\\Users\\\\MaximeLejeune\\\\Documents\\\\CLAUDE CODE\\\\.claude\\\\serve.ps1\")",
+      "Bash(curl -s http://localhost:8181/)"
+    ]
+  }
+}

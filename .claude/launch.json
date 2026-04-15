@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "PowerShell HTTP server",
+      "runtimeExecutable": "powershell.exe",
+      "runtimeArgs": ["-ExecutionPolicy", "Bypass", "-File", "C:\\Users\\MaximeLejeune\\Documents\\CLAUDE CODE\\.claude\\serve.ps1"],
+      "port": 8181
+    }
+  ]
+}
