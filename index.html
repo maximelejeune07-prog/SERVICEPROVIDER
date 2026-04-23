@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -55,27 +55,8 @@
       gap: 20px;
     }
 
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-    }
-
-    .logo-mark {
-      width: 36px;
-      height: 36px;
-      flex-shrink: 0;
-    }
-
-    .logo-wordmark {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: 1.45rem;
-      letter-spacing: -0.03em;
-      color: var(--deep-blue);
-      line-height: 1;
-    }
+    .logo { text-decoration: none; display: flex; align-items: center; }
+    .logo-img { height: 90px; width: auto; display: block; }
 
     .header-title {
       font-family: 'DM Sans', sans-serif;
@@ -217,6 +198,22 @@
 
     .cat-pill:hover { background: var(--light-grey); color: var(--deep-blue); border-color: #ccc; }
     .cat-pill.active { background: var(--deep-blue); color: var(--white); border-color: var(--deep-blue); }
+
+    .region-pill {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--mid-grey);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+    .region-pill:hover { background: var(--light-grey); color: var(--deep-blue); border-color: #ccc; }
+    .region-pill.active { background: var(--coral); color: var(--white); border-color: var(--coral); }
 
     .note-pill {
       font-family: 'Syne', sans-serif;
@@ -774,6 +771,162 @@
 
     .btn-back-active:hover { background: rgba(245,166,35,0.22); }
 
+    /* ===== MAP SECTION ===== */
+    .map-section { margin-bottom: 24px; }
+
+    .map-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--mid-grey);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 10px;
+    }
+
+    .map-toggle:hover { border-color: var(--coral); color: var(--coral); }
+
+    .map-body {
+      display: none;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px 16px;
+    }
+
+    .map-body.open { display: block; }
+
+    .map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .map-header-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pale-grey);
+    }
+
+    .map-region-active {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      color: var(--coral);
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-clear-btn {
+      font-size: 0.72rem;
+      background: none;
+      border: 1px solid rgba(252,71,44,0.3);
+      border-radius: 12px;
+      color: var(--coral);
+      padding: 2px 9px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .map-clear-btn:hover { background: rgba(252,71,44,0.08); }
+
+    .map-svg-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .map-img-container {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .map-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .map-province {
+      fill: #d6d6d6;
+      stroke: #ffffff;
+      stroke-width: 1.5;
+      cursor: pointer;
+      transition: fill 0.18s, stroke 0.18s, stroke-width 0.18s;
+    }
+
+    .map-province:hover { fill: rgba(252,71,44,0.30); stroke: var(--coral); stroke-width: 2; }
+
+    .map-province.has-data { fill: #c8c8c8; }
+    .map-province.has-data:hover { fill: rgba(252,71,44,0.35); stroke: var(--coral); stroke-width: 2; }
+    .map-province.active   { fill: rgba(252,71,44,0.30); stroke: var(--coral); stroke-width: 2.5; }
+
+    .map-label {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      fill: rgba(29,41,47,0.70);
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      filter: drop-shadow(0px 0px 3px rgba(255,255,255,0.95));
+    }
+
+    .map-label.active { fill: var(--coral); font-weight: 700; }
+
+    /* ===== REGION BADGE (cards) ===== */
+    .region-badge {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--mid-grey);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+
+    .ristourne-badge {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #1a7f4b;
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.35);
+      border-radius: 4px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+
+    .ristourne-filter-btn {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--mid-grey);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+    .ristourne-filter-btn:hover { background: rgba(34,197,94,0.08); color: #1a7f4b; border-color: rgba(34,197,94,0.4); }
+    .ristourne-filter-btn.active { background: rgba(34,197,94,0.12); color: #1a7f4b; border-color: rgba(34,197,94,0.5); }
+
+
     /* ===== ARCHIVE LINK (in controls) ===== */
     .archive-link {
       font-family: 'DM Sans', sans-serif;
@@ -850,6 +1003,23 @@
 
     .btn-archive-action.restore:hover { background: rgba(76,175,80,0.15); }
 
+    .btn-edit-action {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(252,71,44,0.35);
+      background: rgba(252,71,44,0.07);
+      color: var(--coral);
+    }
+    .btn-edit-action:hover { background: rgba(252,71,44,0.15); }
+
     /* ===== AUTH GATE ===== */
     #auth-gate {
       position: fixed;
@@ -873,17 +1043,8 @@
       box-shadow: 0 4px 40px rgba(29,41,47,0.08);
     }
 
-    .auth-logo {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: 1.9rem;
-      letter-spacing: -0.02em;
-      color: var(--deep-blue);
-      display: inline-block;
-      margin-bottom: 24px;
-    }
-
-    .auth-logo span { color: var(--coral); }
+    .auth-logo { display: block; margin-bottom: 24px; }
+    .auth-logo-img { height: 90px; width: auto; display: block; margin: 0 auto; }
 
     .auth-card h2 {
       font-family: 'Syne', sans-serif;
@@ -1004,7 +1165,9 @@
   <!-- AUTH GATE (shown when not authenticated) -->
   <div id="auth-gate" style="display:none;">
     <div class="auth-card">
-      <div class="auth-logo">IGNY<span>TY</span></div>
+      <div class="auth-logo">
+        <img src="images/ignity_tagline.png" alt="IGNITY — Start to Scale" class="auth-logo-img" />
+      </div>
       <h2>Service Provider Directory</h2>
       <p>Connectez-vous avec votre compte Microsoft IGNITY pour accéder à l'annuaire des prestataires.</p>
       <button class="btn-microsoft" id="btn-signin-ms">
@@ -1025,22 +1188,7 @@
   <header>
     <div class="header-left">
       <a class="logo" href="#">
-        <svg class="logo-mark" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <!-- Geometric starburst / spark mark in coral -->
-          <circle cx="18" cy="18" r="17" fill="#FC472C"/>
-          <g fill="#FFFFFF">
-            <!-- 8-point starburst -->
-            <path d="M18 4 L19.5 15.5 L18 18 L16.5 15.5 Z"/>
-            <path d="M32 18 L20.5 19.5 L18 18 L20.5 16.5 Z"/>
-            <path d="M18 32 L16.5 20.5 L18 18 L19.5 20.5 Z"/>
-            <path d="M4 18 L15.5 16.5 L18 18 L15.5 19.5 Z"/>
-            <path d="M27.07 8.93 L20.12 17.0 L18 18 L19.0 15.88 Z"/>
-            <path d="M27.07 27.07 L19.0 20.12 L18 18 L20.12 19.0 Z"/>
-            <path d="M8.93 27.07 L15.88 19.0 L18 18 L17.0 20.12 Z"/>
-            <path d="M8.93 8.93 L17.0 15.88 L18 18 L15.88 17.0 Z"/>
-          </g>
-        </svg>
-        <span class="logo-wordmark">IGNITY</span>
+        <img src="images/ignity_tagline.png" alt="IGNITY" class="logo-img" />
       </a>
       <span class="header-title">Service Provider Directory</span>
     </div>
@@ -1078,6 +1226,14 @@
         <button class="note-pill note-A" data-note="A">A</button>
         <button class="note-pill note-B" data-note="B">B</button>
         <button class="note-pill note-q" data-note="?">?</button>
+        <div class="divider-pill"></div>
+        <span class="filter-label">Région</span>
+        <button class="region-pill active" data-region="">🇧🇪 Belgique</button>
+        <button class="region-pill" data-region="Flandre">Flandre</button>
+        <button class="region-pill" data-region="Wallonie">Wallonie</button>
+        <button class="region-pill" data-region="Hors-BE">Hors-BE</button>
+        <div class="divider-pill"></div>
+        <button class="ristourne-filter-btn" id="ristourne-filter">🏷️ Ristourne IGNITY</button>
         <button class="reset-btn" id="reset-btn">✕ Réinitialiser</button>
       </div>
       <div class="results-count" id="results-count"></div>
@@ -1085,6 +1241,91 @@
         <button class="archive-link" id="btn-show-archive">
           📦 Archives <span class="archive-count" id="archive-count">0</span>
         </button>
+      </div>
+    </div>
+
+    <!-- MAP SECTION -->
+    <div class="map-section">
+      <button class="map-toggle" id="map-toggle">🗺 Filtrer par province</button>
+      <div class="map-body" id="map-body">
+        <div class="map-header">
+          <span class="map-header-label">Cliquez sur une province</span>
+          <span class="map-region-active" id="map-region-active">
+            <span id="map-region-name"></span>
+            <button class="map-clear-btn" id="map-clear-btn">✕ Tout afficher</button>
+          </span>
+        </div>
+        <div class="map-svg-wrap">
+          <div class="map-img-container">
+            <svg class="map-svg" id="belgium-map" viewBox="0 0 920 870.5" xmlns="http://www.w3.org/2000/svg">
+              <!-- Background fill so SVG looks like the PNG -->
+              <rect width="920" height="870.5" fill="transparent"/>
+
+              <!-- P10 — Flandre-Occidentale -->
+              <path class="map-province" id="prov-west-vl" data-name="Flandre-Occidentale"
+                d="M235,313.8l5.4,15.9l-9.9,11.1l0.1,0.4l-3.9,0.7l-16.3,10.2l-6.6,6.3l-3.4-1.1l-8.6-13.3l-7.2,0.7l-7.7-4.5l-13.1,0.9l-3.3,2.1c-1.4-2.6-3-5.2-5.1-7.6c-4-11.1-15.5,7.7-23.7,0.8c-0.8,0.3-1.6,0.6-2.4,0.9l-4.4-4.4l-0.3-6.5l-2.3-1.8l-6.4,2.5l-6.8,2.1l-0.7,1.5l2.7,4.4l-6,3.5l-6.4,5.6l-11.1-2.6l-1.1,5.8l-1,4.3l4.3,6.6l-0.9,0.6c-6.2-5.2-18.9,1.7-17.9-13.5c-7.8-4.6-10.3-18.9-17.9-23.3c-9.8-3.1-17.6,3.9-20.2-11.7c-7-1.8,4.8-20.5-5.2-24.1c5.7-7,8.9-16.5,3.5-26.5c-13.3-2.9-7-18.8-11.3-28.8c-6.4-10.7,12-13.8,18.6-21l53.5-32.4l27.1-17.2c13.8-10.1,27.5-20.1,44-25.2c4-8.8,2.5,2.2,13.9-3.7c8.7-1.4,25.9-14.6,29.2-6.1c5.8,9.1-1.9,16.8-2,22.8c2.1,1.8,3.9,4.1,5.8,6.4l3.3,14.9l-6.7,17.5l7.6,14.6l-8,13.1l-7,7l23.6,15l-2.6,8l-3.5,26.7l9.9,3.8l-8.3,16.6l9.2,0.9l1.6,13.7L235,313.8z"/>
+              <text class="map-label" id="lbl-west-vl" x="130" y="230">Fl. Occ.</text>
+
+              <!-- P11 — fragment côtier Flandre-Occidentale -->
+              <path class="map-province" data-name="Flandre-Occidentale"
+                d="M90.1,358l-4.3-6.6l1-4.3l1.1-5.8l11.1,2.6l6.4-5.6l6-3.5l-2.7-4.4l0.7-1.5l6.8-2.1l6.4-2.5l2.3,1.8l0.3,6.5l4.4,4.4c-7.7,3-13.9,7.9-21.4,10.4c-2.7,7.9-4.7,21.3-16.5,14.6c-0.6-1.6-1.4-2.7-2.4-3.5L90.1,358z"/>
+
+              <!-- P8 — Flandre-Orientale -->
+              <path class="map-province" id="prov-oost-vl" data-name="Flandre-Orientale"
+                d="M328.3,352.6l-4-6.2l-19.4-0.2l-6.6-2.7l-2.9-5.4l-11.3-1.8l-8.6,2.9l-2.9,8.6l-7,5.6l-16.5-2.7l-5.4-8.4l-6.3-2.3l-6.8,1.1l-0.1-0.4l9.9-11.1l-5.4-15.9l-5.4-7.6l-1.6-13.7l-9.2-0.9L227,275l-9.9-3.8l3.5-26.7l2.6-8l-23.6-15l7-7l8-13.1l-7.6-14.6l6.7-17.5l-3.3-14.9c4.7,5.8,9.2,12,16.1,13.2c15.2,2.6,17.9-5.8,14.6-18.3c7,0.8,15.2,3.6,16.1-4c11.1,7.8,24,11.3,37.6,12.2c14.3-0.3,0.3,20.5,13.8,21.2c16.2-2.6,12.2-3.4,21.8,1.4c6.9-4.1,17.4-6.5,26.4-13.5c16.7-1.2,29.5-16.2,40.5-28.1c4.9-2.6,6.5-5.8,7.1-8.8l7,0.9l4.7,12.9l8.1,7.2l-2.7,11.5l-4.5,2.5l4.8,16.3l5.6,8.8l-1.4,16.9l-9.9,4.3l-14,0.2l-9.5,4.5l-0.7,7.4l6.1,8.6l-3.4,8.6l5,5.4l5.6-3.8l0.3,2.5l0.6,4.5l-4.5,8.6l-13.6,5.2l-3.2,4.5l2.3,8.8l-2.9,8.4l-4.3-0.7l-6.1-2.7l-4.1,12l-0.5,7.9l-7,12l5,11.5l-7,9l-14,3.8l-5.9-2.3l-5.9,7.5l4.7,8.1l-11.1,2L328.3,352.6z"/>
+              <text class="map-label" id="lbl-oost-vl" x="258" y="220">Fl. Or.</text>
+
+              <!-- P9 — Anvers -->
+              <path class="map-province" id="prov-antwerp" data-name="Anvers"
+                d="M405.8,244.6l-0.1,0l-0.3-2.5l-5.6,3.8l-5-5.4l3.4-8.6l-6.1-8.6l0.7-7.4l9.5-4.5l14-0.2l9.9-4.3l1.4-16.9l-5.6-8.8l-4.8-16.3l4.5-2.5l2.7-11.5l-8.1-7.2l-4.7-12.9l-7-0.9c1.2-6.5-2.6-12.2,10.1-10.1c13.1-4.8,13.7,3.8,23.3,5.7c19.1,3.7,7.8-13.1,1.3-21.7c-6.8-13.8,15-13,20.7-20.5c17.3-6.1,13.8,5.6,18.1,17.8c9.5-4.4,27.9,9.5,34.1-5.2c5.2-7.8,7.9-19.5,18.1-22c16.4,3.1,7,14.9,9.5,24.7c2.5,3.4-24.8,3.5-2.3,8.8c12.1-6.4,22.7,6.7,29.9,2.4c10.5-7.8,16.9-17.5,20.1-27.8c4.4,1.8,18.2,9.5,13.9,22.9c-10.2,13.1,11.7,19,11,32.8c-0.6,10.6,30.1-4.9,21.3,14.6c-2.2,5.2-1.3,7.6,1.2,8.6l-6.8,14.6l3.4,6.1l5.9,2.7l4.8,13.8l-4.3,8l-8.2,0.8l-8.2,6.9l-5.6-0.3l-7.5,2.4l-9.5,11.2l-10.4,1.6l-5.8,3.4l-3.2,7.5l-5.5,3.5l-0.5,0.3l-8.5,0.8l-10.7,5l-6.1,1.1l-3.1,2.6l-5.1-0.3l-8.8-7.8l-15.2,4.8l-5.5,1.4l-2.9-2.6l-9,2.7l-9,3l-2.1,4l-20.2-2.6l-2.1-2.4l-6.2,5.3l-4.8-3.2l-8.8,2.4l-4.3-1.6l-1.3-2.6l-2.4-2.6l-4.8-2.9l-17.6-8.5l-4.2,3.7L405.8,244.6z"/>
+              <text class="map-label" id="lbl-antwerp" x="490" y="165">Anvers</text>
+
+              <!-- P6 — Limbourg -->
+              <path class="map-province" id="prov-limburg" data-name="Limbourg"
+                d="M605.5,360.5l1.4-7.5l-2.3-6.6l2.3-4.9l-1.4-4.6l10.2-12.4l-4.8-5.1l4.3-14.4l8.5-8.8l-0.6-6.8l-14.2-4.5l-13.6,1.2l-5.9-5.7l1.2-3.5l9-9.7l-1.2-6l6.8-1.5l3.7-11.3l5.2,1.4l1.1-6.9L610,239l-9.7,0.6l-2.5,4.2l1.7,5.2l-9,0.3l-9.4-5.9l-4,1.9l-3.2-2.5l0,0l5.5-3.5l3.2-7.5l5.8-3.4l10.4-1.6l9.5-11.2l7.5-2.4l5.6,0.3l8.2-6.9l8.2-0.8l4.3-8l-4.8-13.8l-5.9-2.7l-3.4-6.1l6.8-14.6c5.3,2,17.7-2.4,23.4-0.2c6.2-8.4,19.8,2.5,28.3-7.9c4.8-11.5,23.6,3.7,21.2,12.9c0.9,10.1,11,20.9,22.5,20.5c9.8,6.8,21.7-2.3,31.4,5.7c-0.8,9.1,17.6,3.8,12.2,14.4c-14.4,3.8,1.8,11.1-5,14.6c-10.3-3,0.4,16.3-10.5,12c-6.4,9.5,2.3,15.6-3.8,25.9c-13.8,9.1-3.3,9.9-2.2,14.6c-2.4,10.8-11.1,13.6-15,21.6c-8.4,3.8-13.9,16.3-3.2,23.1c3.1,2.6,4.9,6,5.7,9.5l0,0l-26.3,11.8l-11.9,8.8l-6.7,3.7l-17.1,3.8l-7.8-7.2l-7.9,1.1l-16.5,7l-8.3,0.8l-6.2-2.7l-5,0.6l-6.2,8.5l-3.9,1l-6.2-4.5l-2.6,0.8l-1.7-0.3L605.5,360.5z"/>
+              <text class="map-label" id="lbl-limburg" x="720" y="230">Limbourg</text>
+
+              <!-- P3 — Limbourg exclave (Voeren) -->
+              <path class="map-province" data-name="Limbourg"
+                d="M788.5,349.6l0.6,3.6l-6.8,7.4l-11.1-2.3l-3.8,0.2l-7.2-9.4l-5.1-2.3l-3.3,2.2l-0.6-3.6l-1.7-0.5l-3.4,4.4l-7-2.5l-1.8-4.4c5.5-1.7,11.7,1.7,14.2-4.5c8.4-12.1,11.1,14.5,22.6,1.9c4.8,0.5,7.6,1.3,12,3.1l-0.4,4.4L788.5,349.6z"/>
+
+              <!-- P5 — Brabant flamand (avec trou Bruxelles) -->
+              <path class="map-province" id="prov-vl-brabant" data-name="Brabant flamand" fill-rule="evenodd"
+                d="M623.1,289.4l0.6,6.8l-8.5,8.8l-4.3,14.4l4.8,5.1l-10.2,12.4l1.4,4.6l-2.3,4.9l2.3,6.6l-1.4,7.5l0,0.2l-7.6-1.4l-12-13.8l-0.3-0.2l-5.9-4.2l-7.2-0.5l-5,4.6l-4.5,0.8l-8.2-6.7l-4.3-1l-5.8,1.9l-4.5-3.9l-4.3-0.5l-11-8l-8.5,0.2l-6.9,2.4l-8-1.3l-2.4,3.5l0,10.2l-1.8,2l-3.5,1.8l-2.5-2.3l-3.7-2.6l-4.2,1.6l-11.9,8l-3.8-0.2l-2.1-4.2l-3.1-2.4l-4.6-0.2l-11.7,4.8l-12,7.5l-4.2-4.5l-3.2,1.1L421,362l-4.6,3.4l-8.3,0.2l-20-9.6l-5.1-1.1L375,358l-15.8,6.4l-15,3l-9-1.6l-7.5-5.9l0.6-7.3l0.1,0.1l11.1-2l-4.7-8.1l5.9-7.5l5.9,2.3l14-3.8l7-9l-5-11.5l7-12l0.5-7.9l4.1-12l6.1,2.7l4.3,0.7l2.9-8.4l-2.3-8.8l3.2-4.5l13.6-5.2l4.5-8.6l-0.6-4.5l0.1,0l5-1.6l4.2-3.7l17.6,8.5l4.8,2.9l2.4,2.6l1.3,2.6l4.3,1.6l8.8-2.4l4.8,3.2l6.2-5.3l2.1,2.4l20.2,2.6l2.1-4l9-3l9-2.7l2.9,2.6l5.5-1.4l15.2-4.8l8.8,7.8l5.1,0.3l3.1-2.6l6.1-1.1l10.7-5l8.5-0.8l0.5-0.3l0,0l3.2,2.5l4-1.9l9.4,5.9l9-0.3l-1.7-5.2l2.5-4.2l9.7-0.6l5.2,3.7l-1.1,6.9l-5.2-1.4l-3.7,11.3l-6.8,1.5l1.2,6l-9,9.7l-1.2,3.5l5.9,5.7l13.6-1.2L623.1,289.4z M453.6,334.4l7.1-4.7l-6.5-5.3l1.1-3.2l3.6-1l-2.2-5.1l-0.7-5.6l-8.2-3.9l0.6-4l2.3-3.3l-1.9-5.6l-6.2-5.9l-4.3,6l-8.7-1.4l-10.2,4.6l-1.1,4.7l-3.4,4.4l1.6,4.4l-1.1,3.7l-6.3,2.9l-1.7,4.7l7.9,3.5l4.6-0.9l7.6,13.1l7.6,0.8l3.7,2.5L453.6,334.4z"/>
+              <text class="map-label" id="lbl-vl-brabant" x="480" y="295">Bt. flamand</text>
+
+              <!-- Bruxelles — tracé du trou de P5 utilisé comme région cliquable -->
+              <path class="map-province" id="prov-brussels" data-name="Bruxelles"
+                d="M453.6,334.4l7.1-4.7l-6.5-5.3l1.1-3.2l3.6-1l-2.2-5.1l-0.7-5.6l-8.2-3.9l0.6-4l2.3-3.3l-1.9-5.6l-6.2-5.9l-4.3,6l-8.7-1.4l-10.2,4.6l-1.1,4.7l-3.4,4.4l1.6,4.4l-1.1,3.7l-6.3,2.9l-1.7,4.7l7.9,3.5l4.6-0.9l7.6,13.1l7.6,0.8l3.7,2.5L453.6,334.4z"/>
+              <text class="map-label" id="lbl-brussels" x="432" y="316" style="font-size:11px">BXL</text>
+
+              <!-- P7 — Hainaut -->
+              <path class="map-province" id="prov-hainaut" data-name="Hainaut"
+                d="M484.4,420.1l0.2,0l0,0.5l-4.6,16.5l5.9,0.7l2.4,5.4l-5.2,16.1l8.7,3.1l-4.6,9.8l1.7,5.7l-5.2,12l3.3,5l-2.6,5.5l-13.5,1.7l-5.9-4.1l-3.3,0.4l-8,8.7l-6.8-2l-10.9,8.7l-17.6,8.5v3.5l11.8,8.3l3.7-2.4l8.7,0.2l-0.7,15l-5.9,10.9l6.1,14.6l-1.5,5.9l1.3,20.3l5,1.7l0.9,16.3l5.9,14l-4.4,6.3c-7.7-0.8-15.6-4-22.1-7c-9.5-6.5-22.7,3.1-32.2,0.9c-6.9-7.8-9.4-7.9-11.7-18.1c-3.6-14.7,10.9-13.6,18.8-20.5c2-8.9-9.7-13.6-5.6-23.7c-10.3,0.8-22.9,1.4-10.6-10.9c0.3-10-0.5-18,5.5-24.7c14.7-5.8,6.2-16.4-2.6-20.5c2.5,9.6-7.5,15.2-9.7,1.2c-1.4-11.9-13.3-8.6-16.3-19.1c-6.1-11-12.9,0.9-20.8-2.2c-11.2,9.8-19.6,2-28.6-2.7c-6.1,4.1-17.9-5.5-24.1,4.9c-0.2,10-8.3,14.4-12.4,4.3c-6.6-9.8-3-19.5-1.6-30c-0.4-11.2-6-17.8-11.9-26c-6.9-6-16.9-4.8-27.2-1.3c2.1-6.4-1.6-24.7-11.3-8.8c-6.8,1.1-17.2,11.3-22.8,2.7c-12.8-1.9-20.5-13.4-17.7-23c3.1-11.4-6.5-19.6-7.8-30c0.5-8.2,10.4-18.7-4.5-22.6c-5.5-3.3-7.9-9.9-11.5-16.6l3.3-2.1l13.1-0.9l7.7,4.5l7.2-0.7l8.6,13.3l3.4,1.1l6.6-6.3l16.3-10.2l3.9-0.7l6.8-1.1l6.3,2.3l5.4,8.4l16.5,2.7l7-5.6l2.9-8.6l8.6-2.9l11.3,1.8l2.9,5.4l6.6,2.7l19.4,0.2l4,6.2l-0.6,7.3l7.5,5.9l9,1.6l15-3L375,358l0.1,0.2l0.2,3.9l-3.9,7.6l1.3,13.9l5.2,4.8l4.8-0.9l5.9-8.3h6.1l2.4,6.1v3.9l11.1,3.9l0.6,4.1l12.6,12.2l5,1.7l1.5,7.4l6.1-4.4l8.1-2.6l10.7,2.8l5.9-0.4l-0.4,8.7l9.2,0.7l7,0.2L484.4,420.1z"/>
+              <text class="map-label" id="lbl-hainaut" x="210" y="430">Hainaut</text>
+
+              <!-- P4 — Namur -->
+              <path class="map-province" id="prov-namur" data-name="Namur"
+                d="M578,385.4L578,385.4l1.6,12.2l4.6,2.6l8.5,16.8l-3.5,11.1l10-2.8l6.8,8.7l7.4-0.6l3.7,12l8.9-0.6l2.8,4.4l4.6,4.4l0.6,15.5l12,5.4v6.3l2,2.2l13.7-6.5l8.9,2.5l-0.6,14.7l-9.6,9.6l10-0.2v10.5l-11.3,8.1l-5.9,6.1l-10.7,0.2l-2.4,4.1l-10.2,5.5l11.8,17.9l3.9,6.8l-7.2,7l3.9,5.2l-2.8,2.2l-26.3,4.3l-8.9-0.4l-4.1,2.6l-6.5-8.3l-1.7,18.3l-8.1,6.5l-8.7,6.5l4.6,5l3,10.9l4.1,2.2l7.8-1.5l8.9,8.1l-0.4,7.2l3.5,5.5l-12.4,7.4l-0.4,4.6l-10,9.6l-5,2.4l-2.6,13.1l-3.9,7.4c-2.4-0.3-4.8,0.8-7.3,4c-8.9,2-24.9,2.2-14-9.1c-1.2-9.8-8.1-15-0.5-24.8c7.5-8.6-2.5-22.9-11.4-24.1c-16.8-3.2,4.7-14.5-1.5-23.4c7.6-10-0.2-14.8,6.3-23.5c4.6-8,6.1-3.4,9.7-18.1c4.7-6.3-16.4-16-19.7-6.8c-11.1,4.3-9,17.5-21.6,19.3c-11.4,11.7,4.8,15.5-4.2,28.6c0.9,12.7-17,8.5-24.9,12.3c-7.2,5.6-13.9,13.2-24.6,14.6c-2.9,0.6-6,0.7-9.1,0.4l4.4-6.3l-5.9-14l-0.9-16.3l-5-1.7l-1.3-20.3l1.5-5.9l-6.1-14.6l5.9-10.9l0.7-15l-8.7-0.2l-3.7,2.4l-11.8-8.3v-3.5l17.6-8.5l10.9-8.7l6.8,2l8-8.7l3.3-0.4l5.9,4.1l13.5-1.7l2.6-5.5l-3.3-5l5.2-12l-1.7-5.7l4.6-9.8l-8.7-3.1l5.2-16.1l-2.4-5.4l-5.9-0.7l4.6-16.5l0-0.5l-0.4-6.3l5.7-2.8l11.8,2.2l2.6-1.7l-2.4-8.7l1.3-6.3l6.8,2.6l10-3l1.3,3.9l3.5,2.8l7.4-1.8l24.8-8.7l6.1-4.6l8.9-5.2L578,385.4z"/>
+              <text class="map-label" id="lbl-namur" x="490" y="530">Namur</text>
+
+              <!-- P1 — Liège -->
+              <path class="map-province" id="prov-liege" data-name="Liège"
+                d="M737.2,342.1c0,0.1-0.1,0.2-0.1,0.2c0.1,0,0.1,0,0.2-0.1l1.8,4.4l7,2.5l3.4-4.4l1.7,0.5l0.6,3.6l3.3-2.2l5.1,2.3l7.2,9.4l3.8-0.2l11.1,2.3l6.8-7.4l-0.6-3.6l-2.8-2.6l0.4-4.4c1.3,0.5,2.7,1.1,4.4,1.8c9.6-4.4,21.1-2.3,28.8,4.3c-7.6,15.1,14.3,0.2,17.8,10.3c0.1,10.3,21.1,18.9,11.8,25.6c2.1,9.5,19,2.2,23.1,8c-4.4,12.2-8.4,8.9-15.6,17.7c-12,7,0.2,13,2,21.6c3.6,9.4,15,0.7,22.9,5.4c10.6,2.6,7.2,14.9,14.8,21.5c-0.1,9.3-13.8,19.6-2.3,26.2c13.9,6.2,5.8,23.7-5.7,15.8c-12.9-4.9-9.2,14.4-15,18.8c-10.8-2.2-15.7,8.8-22.9,11.3c-3.8,6.5,10.8,20.9-4.1,21.3c-10.2,0.7,5.5,16.3-7,15.2c-1.4-8.2-6.1-21-14.1-7.8c-5-2-7.1-5.8-9.8-7.9l0.6-8.7l-1.2-4.1l-1.6-32.9l-9.1-8.5l-26.1-4.4l1.7,9.6l-5,8.5l8.3,5l-3.9,2.8l-14.4,3.5l-3.5-2.4l-14.4,1.1l5.5-14.2l-9.8-2.8l-0.4-8.5l3.5-6.8l-13.1-3.9L717.7,473l-12,1.3l-10.5-10.7l-6.5,4.1l-10.2-8.3l-3.7,2.8l3.3,9.4l-7.4,6.8l0,0.3l-8.9-2.5l-13.7,6.5l-2-2.2v-6.3l-12-5.4l-0.6-15.5l-4.6-4.4l-2.8-4.4l-8.9,0.6l-3.7-12L606,434l-6.8-8.7l-10,2.8l3.5-11.1l-8.5-16.8l-4.6-2.6l-1.5-12.2l0,0l1.9-15.7l4.3-7.4l-4.8-8l4.9-2.9l0.6-5.6l0.4-0.5l0.3,0.2l12,13.8l7.6,1.4l1.7,0.3l2.6-0.8l6.2,4.5l3.9-1l6.2-8.5l5-0.6l6.2,2.7l8.3-0.8l16.5-7l7.9-1.1l7.8,7.2l17.1-3.8l6.7-3.7l11.9-8.8l26.3-11.8l0,0C740.8,332.4,739.7,337.8,737.2,342.1z"/>
+              <text class="map-label" id="lbl-liege" x="740" y="430">Liège</text>
+
+              <!-- P2 — Luxembourg -->
+              <path class="map-province" id="prov-luxembourg" data-name="Luxembourg"
+                d="M670.6,478.8l0-0.3l7.4-6.8l-3.3-9.4l3.7-2.8l10.2,8.3l6.5-4.1l10.5,10.7l12-1.3l14.6,12.2l13.1,3.9l-3.5,6.8l0.4,8.5l9.8,2.8l-5.5,14.2l14.4-1.1l3.5,2.4l14.4-3.5l3.9-2.8l-8.3-5l5-8.5l-1.7-9.6l26.1,4.4l9.1,8.5l1.6,32.9l1.2,4.1l-0.6,8.7c-2.5-2-5.4-2.5-11.5,1c-2.9,9.3-5.4,18.1-17.6,22.5c0.5,12.7-12.2,15.3-8.3,25.9c-7,8.2-10.7,13.6-6.7,22.7c-9.5,4.3-15.5,10.2-16.3,22.3c-16.1,7.8,8.3,9.3,3.3,16.7c-6.9-2.8-7.8,10.6-6.3,14.7c-4,18.7,13.5,5.7,14.6,23.5c0.6,15,13.9,11.2,15.3,21.3c-15,11.8,10.1,10,5.2,19.2c-0.3,8-10.5,15-10.9,23.5c11.7,0.9-4.8,11.6-9.6,14.5c-8.9-10.5-12.5,1.8-18,1.3c-7,4.1-22.4-8.5-26.9,5.5c3.3,19-13.8-11.8-20,5.6c-13.2,3-11.1,9.8-21.3-1.3c13.1-5.2,0.8-14.9-0.5-22.3c0.6-8.4-18.3-22-20.6-14.9c-17.5,8.6,0.9-11.2-7.2-17c-7.4-12.9-17.6-4.9-25.9-9.5c-12.3,3.8-6.5-12.3-17.1-7c0.4-12.8-10.8-19.1-19.8-20.3c-5.8-3.4-11.4-11.3-17.1-11.9l3.9-7.4l2.6-13.1l5-2.4l10-9.6l0.4-4.6l12.4-7.4l-3.5-5.5l0.4-7.2l-8.9-8.1l-7.8,1.5l-4.1-2.2l-3-10.9l-4.6-5l8.7-6.5l8.1-6.5l1.7-18.3l6.5,8.3l4.1-2.6l8.9,0.4l26.3-4.3l2.8-2.2l-3.9-5.2l7.2-7l-3.9-6.8l-11.8-17.9l10.2-5.5l2.4-4.1l10.7-0.2l5.9-6.1l11.3-8.1v-10.5l-10,0.2l9.6-9.6L670.6,478.8z"/>
+              <text class="map-label" id="lbl-luxembourg" x="590" y="690">Luxembourg</text>
+
+              <!-- Brabant wallon — reconstruit géographiquement -->
+              <path class="map-province" id="prov-brab-w" data-name="Brabant wallon"
+                d="M484.2,419.5l-7-0.2l-9.2-0.7l0.4-8.7l-5.9,0.4l-10.7-2.8l-8.1,2.6l-6.1,4.4l-1.5-7.4l-5-1.7l-12.6-12.2l-0.6-4.1l-11.1-3.9v-3.9l-2.4-6.1h-6.1l-5.9,8.3l-4.8,0.9l-5.2-4.8l-1.3-13.9l3.9-7.6l-0.2-3.9L375,358l7.5,5.9l9,1.6l15-3l15.8-6.4l8.1-1.1l5.1,1.1l20,9.6l8.3-0.2l4.6-3.4l3.2-1.1l4.2,4.5l12-7.5l11.7-4.8l4.6,0.2l3.1,2.4l2.1,4.2l3.8,0.2l11.9-8l4.2-1.6l3.7,2.6l2.5,2.3l3.5-1.8l1.8-2l0-10.2l2.4-3.5l8,1.3l6.9-2.4l8.5-0.2l11,8l4.3,0.5l4.5,3.9l5.8-1.9l4.3,1l8.2,6.7l4.5-0.8l5-4.6l7.2,0.5l5.9,4.2l0.3,0.2l0,0.2l-1.9,15.7l0,0l1.5,12.2l4.6,2.6l8.5,16.8l-3.5,11.1l-8.9,5.2l-6.1,4.6l-24.8,8.7l-7.4,1.8l-3.5-2.8l-1.3-3.9l-10,3l-6.8-2.6l-1.3,6.3l2.4,8.7l-2.6,1.7l-11.8-2.2l-5.7,2.8l0.4,6.3l0,0.5L484.2,419.5z"/>
+              <text class="map-label" id="lbl-brab-w" x="460" y="388">Bt. wallon</text>
+            </svg>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1112,6 +1353,7 @@
   service TEXT NOT NULL,
   prestataire TEXT NOT NULL,
   note TEXT DEFAULT '',
+  region TEXT DEFAULT '',
   references TEXT DEFAULT '',
   contact_interne TEXT DEFAULT '',
   contact_externe TEXT DEFAULT '',
@@ -1120,7 +1362,8 @@
 );
 ALTER TABLE providers ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "public_all" ON providers FOR ALL USING (true) WITH CHECK (true);</div>
-Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block">ALTER TABLE providers ADD COLUMN IF NOT EXISTS archived BOOLEAN DEFAULT FALSE;</div></li>
+Si la table existe déjà, ajoutez les colonnes manquantes : <div class="sql-block">ALTER TABLE providers ADD COLUMN IF NOT EXISTS archived BOOLEAN DEFAULT FALSE;
+ALTER TABLE providers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT '';</div></li>
         <li>Dans <strong>Project Settings → API</strong>, copiez l'<strong>URL du projet</strong> et la clé <strong>anon public</strong></li>
         <li>Dans <code>index.html</code>, remplacez les valeurs <code>SUPABASE_URL</code> et <code>SUPABASE_ANON_KEY</code> en haut du script</li>
         <li>Redéployez sur Netlify (drag &amp; drop du dossier)</li>
@@ -1143,8 +1386,8 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
       <div id="form-success" class="form-success-banner" style="display:none;">
         ✅ Prestataire ajouté avec succès !
       </div>
-      <div class="form-title">Ajouter un prestataire</div>
-      <div class="form-subtitle">Le prestataire sera visible immédiatement pour tous les utilisateurs.</div>
+      <div class="form-title" id="form-title">Ajouter un prestataire</div>
+      <div class="form-subtitle" id="form-subtitle">Le prestataire sera visible immédiatement pour tous les utilisateurs.</div>
       <form id="add-form" novalidate>
         <div class="form-grid">
           <!-- Catégorie -->
@@ -1172,6 +1415,35 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
               <div class="note-option q" data-val="?">?</div>
             </div>
             <input type="hidden" id="f-note" value="A" />
+          </div>
+          <!-- Région -->
+          <div class="form-group full">
+            <label class="form-label">Province / Région</label>
+            <select class="form-select" id="f-region">
+              <option value="">🇧🇪 Toute la Belgique</option>
+              <optgroup label="── Provinces belges ──">
+                <option>Anvers</option>
+                <option>Brabant flamand</option>
+                <option>Brabant wallon</option>
+                <option>Bruxelles</option>
+                <option>Flandre-Occidentale</option>
+                <option>Flandre-Orientale</option>
+                <option>Hainaut</option>
+                <option>Liège</option>
+                <option>Limbourg</option>
+                <option>Luxembourg</option>
+                <option>Namur</option>
+              </optgroup>
+              <optgroup label="── Hors Belgique ──">
+                <option value="UE">🇪🇺 Union Européenne</option>
+                <option value="Hors UE">🌍 Hors UE</option>
+              </optgroup>
+            </select>
+          </div>
+          <!-- Ristourne -->
+          <div class="form-group full">
+            <label class="form-label">Ristourne start-ups IGNITY <span style="font-weight:400;color:var(--mid-grey)">(optionnel)</span></label>
+            <input type="text" class="form-input" id="f-ristourne" placeholder="ex. 20% sur tous les services, -15% abonnement…" />
           </div>
           <!-- Prestataire -->
           <div class="form-group full">
@@ -1237,16 +1509,36 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
     // ============================================================
     // AUTH — INIT
     // ============================================================
+    // ============================================================
+    // WHITELIST — adresses email autorisées
+    // ============================================================
+    const ALLOWED_EMAILS = [
+      'd.dallavecchia@ignity.be',
+      'p.alexis@ignity.be',
+      'm.lejeune@ignity.be',
+      's.legrand@ignity.be',
+      'j.toussaint@ignity.be',
+      'f.giannotta@ignity.be',
+      'r.bury@ignity.be',
+      'v.colard@ignity.be',
+      'c.baronheid@ignity.be',
+      'l.gilis@ignity.be',
+      'm.senyk@ignity.be',
+      'n.vanhaelen@ignity.be',
+      'e.mentior@ignity.be',
+      'a.boerboom@ignity.be',
+      'i.klapka@ignity.be',
+      'jm.poncelet@ignity.be',
+    ];
+
     async function initAuth() {
       if (!sbClient) {
-        // SDK not loaded (offline?) — skip auth gate
         showApp();
         loadData();
         return;
       }
 
-      // Let the SDK parse any OAuth callback tokens in the URL
-      const { data: { session }, error } = await sbClient.auth.getSession();
+      const { data: { session } } = await sbClient.auth.getSession();
 
       if (session) {
         onSignedIn(session);
@@ -1254,7 +1546,6 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
         showAuthGate();
       }
 
-      // Listen for future auth state changes (sign-in redirect, sign-out, token refresh)
       sbClient.auth.onAuthStateChange((event, session) => {
         if (session) {
           onSignedIn(session);
@@ -1264,9 +1555,21 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
       });
     }
 
-    function onSignedIn(session) {
-      currentToken = session.access_token;
+    async function onSignedIn(session) {
       const user = session.user;
+      const email = (user.email || '').toLowerCase().trim();
+
+      // Vérification whitelist
+      if (!ALLOWED_EMAILS.includes(email)) {
+        await sbClient.auth.signOut();
+        showAuthGate();
+        const errEl = document.getElementById('auth-error');
+        errEl.textContent = `Accès refusé — ${email} n'est pas autorisé à accéder à cet outil.`;
+        errEl.style.display = 'block';
+        return;
+      }
+
+      currentToken = session.access_token;
 
       // Populate user pill
       const name = user.user_metadata?.full_name
@@ -1275,7 +1578,7 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
         || 'Utilisateur';
       const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
       document.getElementById('user-avatar').textContent = initials;
-      document.getElementById('user-name').textContent = name.split(' ')[0]; // first name only
+      document.getElementById('user-name').textContent = name.split(' ')[0];
       document.getElementById('user-pill').style.display = 'flex';
 
       showApp();
@@ -1315,7 +1618,7 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
           provider: 'azure',
           options: {
             scopes: 'email profile openid',
-            redirectTo: window.location.origin + window.location.pathname,
+            redirectTo: 'https://ignity-sp.netlify.app',
           },
         });
         if (error) throw error;
@@ -1524,6 +1827,15 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
       if (!res.ok) throw new Error(`Supabase archive error ${res.status}`);
     }
 
+    async function sbUpdate(id, row) {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/providers?id=eq.${id}`,
+        { method: 'PATCH', headers: { ...sbHeaders(), 'Prefer': 'return=representation' }, body: JSON.stringify(row) }
+      );
+      if (!res.ok) { const err = await res.text(); throw new Error(err); }
+      return res.json();
+    }
+
     // ============================================================
     // ARCHIVE — localStorage helpers
     // ============================================================
@@ -1572,8 +1884,16 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
     let activeCategories = new Set();
     let activeNotes = new Set();
     let searchQuery = '';
-    let archivedIds = loadArchivedFromLS();   // Set of provider id (number) or prestataire name (string)
+    let archivedIds = loadArchivedFromLS();
     let showArchived = false;
+    let activeRegion = null;  // province name string or null
+    let editingProvider = null;  // provider object being edited, or null
+    let filterRistourne = false;
+    let activeRegionGroup = '';  // '' | 'Flandre' | 'Wallonie' | 'Hors-BE'
+
+    const PROVINCES_FLANDRE  = ['Flandre-Occidentale','Flandre-Orientale','Anvers','Limbourg','Brabant flamand'];
+    const PROVINCES_WALLONIE = ['Hainaut','Namur','Liège','Luxembourg','Brabant wallon'];
+    const PROVINCES_ALL_BE   = [...PROVINCES_FLANDRE, ...PROVINCES_WALLONIE, 'Bruxelles'];
 
     // ============================================================
     // INIT WITH DATA
@@ -1603,6 +1923,7 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
       updateCounters();
       buildCatFilters(providers);
       renderCards();
+      refreshMapHighlights();
     }
 
     function getProviderId(p) {
@@ -1657,6 +1978,24 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
       });
     });
 
+    // Ristourne filter toggle
+    document.getElementById('ristourne-filter').addEventListener('click', () => {
+      filterRistourne = !filterRistourne;
+      document.getElementById('ristourne-filter').classList.toggle('active', filterRistourne);
+      renderCards();
+    });
+
+    // Region group pills (radio-style)
+    document.querySelectorAll('.region-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const region = btn.dataset.region;
+        activeRegionGroup = region;
+        document.querySelectorAll('.region-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderCards();
+      });
+    });
+
     // Search
     document.getElementById('search-input').addEventListener('input', e => {
       searchQuery = e.target.value.toLowerCase();
@@ -1666,9 +2005,14 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
     // Reset
     function resetFilters() {
       activeCategories.clear(); activeNotes.clear(); searchQuery = '';
+      activeRegionGroup = '';
+      filterRistourne = false;
       document.getElementById('search-input').value = '';
       document.querySelectorAll('.cat-pill').forEach(b => { b.classList.remove('active'); b.style.cssText = ''; });
       document.querySelectorAll('.note-pill').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.region-pill').forEach(b => b.classList.remove('active'));
+      document.querySelector('.region-pill[data-region=""]')?.classList.add('active');
+      document.getElementById('ristourne-filter').classList.remove('active');
       renderCards();
     }
     document.getElementById('reset-btn').addEventListener('click', resetFilters);
@@ -1682,6 +2026,23 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
         const isArchived = archivedIds.has(getProviderId(p));
         if (showArchived !== isArchived) return false;
 
+        if (activeRegion) {
+          if (p.region !== activeRegion) return false;
+        }
+
+        // Ristourne filter
+        if (filterRistourne && !p.ristourne) return false;
+
+        // Region group filter (Flandre / Wallonie / Hors-BE)
+        if (activeRegionGroup === 'Flandre') {
+          if (!PROVINCES_FLANDRE.includes(p.region)) return false;
+        } else if (activeRegionGroup === 'Wallonie') {
+          if (!PROVINCES_WALLONIE.includes(p.region)) return false;
+        } else if (activeRegionGroup === 'Hors-BE') {
+          // Hors-BE = région explicitement renseignée ET pas une province belge
+          if (!p.region || PROVINCES_ALL_BE.includes(p.region)) return false;
+        }
+
         if (activeCategories.size > 0 && !activeCategories.has(p.categorie)) return false;
         if (activeNotes.size > 0 && !activeNotes.has(p.note)) return false;
         if (searchQuery) {
@@ -1693,7 +2054,9 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
     }
 
     function renderCards() {
-      const filtered = getFiltered();
+      const filtered = getFiltered().sort((a, b) =>
+        (a.prestataire || '').localeCompare(b.prestataire || '', 'fr', { sensitivity: 'base' })
+      );
       const grid = document.getElementById('providers-grid');
       grid.innerHTML = '';
 
@@ -1738,6 +2101,8 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
         </div>
         <div class="card-meta">
           <span class="cat-badge" style="${getCatStyle(p.categorie)}">${escapeHTML(p.categorie)}</span>
+          ${p.region ? `<span class="region-badge">📍 ${escapeHTML(p.region)}</span>` : ''}
+          ${p.ristourne ? `<span class="ristourne-badge" title="${escapeHTML(p.ristourne)}">🏷️ Ristourne</span>` : ''}
           <span class="card-service">${escapeHTML(p.service)}</span>
         </div>
         <div class="card-details">${rows}${refs}</div>`;
@@ -1750,11 +2115,13 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
       const noteKey = p.note === '?' ? 'q' : (p.note || '');
       const email = extractEmail(p.contact_externe || '');
       let sections = `<div class="modal-section"><div class="modal-section-label">Service</div><div class="modal-section-value">${escapeHTML(p.service)}</div></div>`;
+      if (p.region) sections = `<div class="modal-section"><div class="modal-section-label">Province / Région</div><div class="modal-section-value">📍 ${escapeHTML(p.region)}</div></div>` + sections;
       if (p.contact_interne) sections += `<div class="modal-section"><div class="modal-section-label">Contact interne IGNITY</div><div class="modal-section-value">👤 ${escapeHTML(p.contact_interne)}</div></div>`;
       if (p.contact_externe) {
         const lines = p.contact_externe.split('\n').map(l=>l.trim()).filter(l=>l).map(linkifyContact).join('<br>');
         sections += `<div class="modal-section"><div class="modal-section-label">Contact externe</div><div class="modal-section-value">${lines}</div></div>`;
       }
+      if (p.ristourne) sections += `<div class="modal-section"><div class="modal-section-label">🏷️ Ristourne start-ups IGNITY</div><div class="modal-section-value" style="color:#1a7f4b;font-weight:600">${escapeHTML(p.ristourne)}</div></div>`;
       if (p.references) sections += `<div class="modal-section"><div class="modal-section-label">Références & notes</div><div class="modal-section-value">${escapeHTML(p.references)}</div></div>`;
 
       const copyBtn = email ? `<button class="copy-btn" id="copy-email-btn" data-email="${email}">📋 Copier l'email</button>` : '';
@@ -1768,12 +2135,14 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
         <div class="modal-meta">
           <span class="cat-badge" style="${getCatStyle(p.categorie)}">${escapeHTML(p.categorie)}</span>
           <span class="note-badge ${noteKey}" style="align-self:center">${p.note || '?'}</span>
+          ${p.ristourne ? '<span class="ristourne-badge">🏷️ Ristourne</span>' : ''}
           ${isArchived ? '<span class="archived-tag">Archivé</span>' : ''}
         </div>
         <div class="modal-divider"></div>
         ${sections}
         <div class="modal-actions">
           ${copyBtn}
+          <button class="btn-edit-action" id="modal-edit-btn">✏️ Éditer</button>
           ${archiveBtn}
         </div>`;
 
@@ -1792,7 +2161,34 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
         document.getElementById('modal-archive-btn').addEventListener('click', () => toggleArchive(p, true));
       }
 
+      document.getElementById('modal-edit-btn').addEventListener('click', () => openEditForm(p));
+
       openOverlay('detail-overlay');
+    }
+
+    function openEditForm(p) {
+      editingProvider = p;
+      resetForm();
+      // Pré-remplir les champs
+      document.getElementById('f-categorie').value         = p.categorie        || '';
+      document.getElementById('f-prestataire').value       = p.prestataire      || '';
+      document.getElementById('f-service').value           = p.service          || '';
+      document.getElementById('f-region').value            = p.region           || '';
+      document.getElementById('f-contact-interne').value   = p.contact_interne  || '';
+      document.getElementById('f-contact-externe').value   = p.contact_externe  || '';
+      document.getElementById('f-ristourne').value           = p.ristourne || '';
+      document.getElementById('f-references').value        = p.references       || '';
+      // Note
+      const note = p.note || 'A';
+      selectedNote = note;
+      document.querySelectorAll('.note-option').forEach(o => o.classList.toggle('selected', o.dataset.val === note));
+      document.getElementById('f-note').value = note;
+      // Bouton submit
+      document.getElementById('form-submit').innerHTML = '💾 Enregistrer les modifications';
+      document.getElementById('form-title').textContent = 'Modifier le prestataire';
+      document.getElementById('form-subtitle').textContent = p.prestataire;
+      closeOverlay('detail-overlay');
+      openOverlay('form-overlay');
     }
 
     document.getElementById('detail-close').addEventListener('click', () => closeOverlay('detail-overlay'));
@@ -1842,6 +2238,74 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
       renderCards();
     }
 
+    // ============================================================
+    // MAP — TOGGLE + PROVINCE CLICKS
+    // ============================================================
+    document.getElementById('map-toggle').addEventListener('click', () => {
+      const body = document.getElementById('map-body');
+      body.classList.toggle('open');
+      document.getElementById('map-toggle').textContent =
+        body.classList.contains('open') ? '🗺 Masquer la carte' : '🗺 Filtrer par province';
+      if (body.classList.contains('open')) refreshMapHighlights();
+    });
+
+    document.querySelectorAll('.map-province').forEach(path => {
+      path.addEventListener('click', () => {
+        const name = path.dataset.name;
+        if (activeRegion === name) {
+          setActiveRegion(null);
+        } else {
+          setActiveRegion(name);
+        }
+      });
+    });
+
+    document.getElementById('map-clear-btn').addEventListener('click', () => setActiveRegion(null));
+
+    function setActiveRegion(name) {
+      activeRegion = name;
+
+      // Update province styles
+      document.querySelectorAll('.map-province').forEach(p => {
+        p.classList.remove('active');
+        if (name && p.dataset.name === name) p.classList.add('active');
+      });
+      document.querySelectorAll('.map-label').forEach(l => {
+        l.classList.remove('active');
+        if (name && l.id === 'lbl-' + [...document.querySelectorAll('.map-province')]
+            .find(p => p.dataset.name === name)?.id.replace('prov-','')) {
+          l.classList.add('active');
+        }
+      });
+
+      // Show/hide region active label
+      const activeEl = document.getElementById('map-region-active');
+      if (name) {
+        document.getElementById('map-region-name').textContent = '📍 ' + name;
+        activeEl.style.display = 'flex';
+      } else {
+        activeEl.style.display = 'none';
+      }
+
+      renderCards();
+    }
+
+    function refreshMapHighlights() {
+      // Highlight provinces that have at least one provider with that region
+      const regionCounts = {};
+      allProviders.forEach(p => {
+        if (p.region) regionCounts[p.region] = (regionCounts[p.region] || 0) + 1;
+      });
+      document.querySelectorAll('.map-province').forEach(path => {
+        if (regionCounts[path.dataset.name]) {
+          path.classList.add('has-data');
+          path.setAttribute('title', `${regionCounts[path.dataset.name]} prestataire(s)`);
+        } else {
+          path.classList.remove('has-data');
+        }
+      });
+    }
+
     document.getElementById('btn-show-archive').addEventListener('click', enterArchiveMode);
     document.getElementById('btn-leave-archive').addEventListener('click', leaveArchiveMode);
 
@@ -1870,7 +2334,10 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
     });
 
     function resetForm() {
+      editingProvider = null;
       document.getElementById('add-form').reset();
+      document.getElementById('form-title').textContent = 'Ajouter un prestataire';
+      document.getElementById('form-subtitle').textContent = 'Le prestataire sera visible immédiatement pour tous les utilisateurs.';
       document.getElementById('form-error').style.display = 'none';
       document.getElementById('form-success').style.display = 'none';
       document.getElementById('form-submit').disabled = false;
@@ -1908,6 +2375,8 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
         service:          svc,
         prestataire:      prest,
         note:             document.getElementById('f-note').value || 'A',
+        region:           document.getElementById('f-region').value.trim(),
+        ristourne:        document.getElementById('f-ristourne').value.trim(),
         references:       document.getElementById('f-references').value.trim(),
         contact_interne:  document.getElementById('f-contact-interne').value.trim(),
         contact_externe:  document.getElementById('f-contact-externe').value.trim(),
@@ -1917,7 +2386,35 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
       submitBtn.disabled = true;
       submitBtn.innerHTML = '⏳ Enregistrement…';
 
-      if (SUPABASE_CONFIGURED) {
+      if (editingProvider) {
+        // ── MODE ÉDITION ──
+        const id = getProviderId(editingProvider);
+        if (SUPABASE_CONFIGURED) {
+          try {
+            await sbUpdate(id, newProvider);
+            const idx = allProviders.findIndex(x => getProviderId(x) === id);
+            if (idx !== -1) allProviders[idx] = { ...allProviders[idx], ...newProvider };
+            buildCatFilters(allProviders);
+            renderCards();
+            document.getElementById('form-success').style.display = 'flex';
+            submitBtn.innerHTML = '✓ Modifié !';
+            setTimeout(() => closeOverlay('form-overlay'), 1500);
+          } catch (err) {
+            errorEl.textContent = 'Erreur lors de la mise à jour.';
+            errorEl.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '💾 Enregistrer les modifications';
+          }
+        } else {
+          const idx = allProviders.findIndex(x => getProviderId(x) === id);
+          if (idx !== -1) allProviders[idx] = { ...allProviders[idx], ...newProvider };
+          buildCatFilters(allProviders);
+          renderCards();
+          submitBtn.innerHTML = '✓ Modifié !';
+          setTimeout(() => closeOverlay('form-overlay'), 1500);
+        }
+      } else if (SUPABASE_CONFIGURED) {
+        // ── MODE AJOUT avec Supabase ──
         try {
           const inserted = await sbInsert(newProvider);
           const record = Array.isArray(inserted) ? inserted[0] : inserted;
@@ -1935,7 +2432,7 @@ Si la table existe déjà, ajoutez simplement la colonne : <div class="sql-block
           submitBtn.innerHTML = '＋ Ajouter le prestataire';
         }
       } else {
-        // No Supabase — add to local list only (session memory)
+        // ── MODE AJOUT local (sans Supabase) ──
         allProviders.push(newProvider);
         document.getElementById('total-count').textContent = allProviders.length;
         buildCatFilters(allProviders);

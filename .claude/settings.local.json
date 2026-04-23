@@ -16,7 +16,24 @@
       "Bash(powershell.exe -Command ':*)",
       "Bash(powershell.exe -ExecutionPolicy Bypass -Command ':*)",
       "Bash(powershell.exe -ExecutionPolicy Bypass -File \"C:\\\\Users\\\\MaximeLejeune\\\\Documents\\\\CLAUDE CODE\\\\.claude\\\\serve.ps1\")",
-      "Bash(curl -s http://localhost:8181/)"
+      "Bash(curl -s http://localhost:8181/)",
+      "Bash(python3 -c \"from PIL import Image; img = Image.open\\('images/Map_of_Belgium_Provinces.svg.png'\\); print\\(img.size, img.mode\\)\")",
+      "Bash(python -c \"from PIL import Image; img = Image.open\\('images/Map_of_Belgium_Provinces.svg.png'\\); print\\(img.size, img.mode\\)\")",
+      "Bash(identify images/Map_of_Belgium_Provinces.svg.png)",
+      "WebFetch(domain:commons.wikimedia.org)",
+      "WebFetch(domain:upload.wikimedia.org)",
+      "Bash(powershell -Command \"\\(Get-Content index.html -Raw\\) -replace ' style=\"\"fill:rgba\\\\\\(200,200,200,0\\\\.01\\\\\\)\"\"', '' | Set-Content index.html -Encoding UTF8; echo 'Done'\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File fix_styles.ps1)",
+      "Bash(del fix_styles.ps1)",
+      "Bash(powershell -ExecutionPolicy Bypass -File fix_encoding.ps1)",
+      "Bash(powershell -ExecutionPolicy Bypass -File check_file.ps1)",
+      "Bash(dir \"C:\\\\Users\\\\MaximeLejeune\\\\Documents\\\\CLAUDE CODE\\\\\" /b)",
+      "Bash(awk -F: '{print $1}')",
+      "Bash(node -e ':*)",
+      "Bash(/c/Users/MaximeLejeune/AppData/Local/Microsoft/WindowsApps/python3 -c ':*)",
+      "Bash(powershell.exe -Command \"Remove-Item 'C:\\\\Users\\\\MaximeLejeune\\\\Documents\\\\CLAUDE CODE\\\\index_recovered_base.html' -ErrorAction SilentlyContinue; Write-Output 'Cleaned up temp file'\")",
+      "Bash(python serve.py)",
+      "Bash(python -m http.server 3000)"
     ]
   }
 }

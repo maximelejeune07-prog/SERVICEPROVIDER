@@ -1,0 +1,6 @@
+$bytes = [System.IO.File]::ReadAllBytes('index.html')
+Write-Host ("File size: " + $bytes.Length + " bytes")
+Write-Host ("First 4 bytes: " + $bytes[0] + " " + $bytes[1] + " " + $bytes[2] + " " + $bytes[3])
+$text = [System.Text.Encoding]::UTF8.GetString($bytes)
+Write-Host ("First 200 chars:")
+Write-Host $text.Substring(0, [Math]::Min(200, $text.Length))

@@ -1,0 +1,2278 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IGNITY â€” Service Provider Directory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --coral:        #FC472C;
+      --deep-blue:    #1D292F;
+      --warm-grey:    #29262B;
+      --mid-grey:     #525254;
+      --pale-grey:    #A6A6A8;
+      --light-grey:   #EDEDED;
+      --bg:           #F5F3F0;
+      --card-bg:      #FFFFFF;
+      --border:       #E6E4E1;
+      --white:        #FFFFFF;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--deep-blue);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo { text-decoration: none; display: flex; align-items: center; }
+    .logo-img { height: 90px; width: auto; display: block; }
+
+    .header-title {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 0.82rem;
+      color: var(--pale-grey);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-left: 1px solid var(--border);
+      padding-left: 20px;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .provider-count {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--pale-grey);
+      letter-spacing: 0.04em;
+    }
+
+    .provider-count strong {
+      color: var(--coral);
+      font-size: 1rem;
+    }
+
+    #data-badge {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.04em;
+      transition: all 0.3s ease;
+    }
+
+    #data-badge.live   { background: rgba(76,175,80,0.1); color: #2E9E45; border: 1px solid rgba(76,175,80,0.3); }
+    #data-badge.fallback { background: rgba(245,166,35,0.1); color: #C88A00; border: 1px solid rgba(245,166,35,0.3); }
+    #data-badge.loading  { background: var(--light-grey); color: var(--pale-grey); border: 1px solid var(--border); }
+
+    /* ===== ADD BUTTON ===== */
+    .btn-add {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      background: var(--coral);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover { background: #e03a22; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(252,71,44,0.35); }
+    .btn-add:active { transform: translateY(0); }
+
+    /* ===== MAIN CONTENT ===== */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* ===== SEARCH & FILTERS ===== */
+    .controls { margin-bottom: 28px; }
+
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--pale-grey);
+      pointer-events: none;
+    }
+
+    #search-input {
+      width: 100%;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--deep-blue);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      padding: 14px 18px 14px 48px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #search-input::placeholder { color: var(--pale-grey); }
+    #search-input:focus { border-color: rgba(252,71,44,0.5); box-shadow: 0 0 0 3px rgba(252,71,44,0.08); }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pale-grey);
+      margin-right: 4px;
+    }
+
+    .cat-pill {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 13px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: all 0.18s ease;
+      background: var(--white);
+      color: var(--mid-grey);
+      user-select: none;
+    }
+
+    .cat-pill:hover { background: var(--light-grey); color: var(--deep-blue); border-color: #ccc; }
+    .cat-pill.active { background: var(--deep-blue); color: var(--white); border-color: var(--deep-blue); }
+
+    .note-pill {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: all 0.18s ease;
+      background: var(--white);
+      color: var(--mid-grey);
+      user-select: none;
+    }
+
+    .note-pill:hover { background: var(--light-grey); color: var(--deep-blue); }
+    .note-pill.active.note-A { background: rgba(76,175,80,0.12); color: #2E9E45; border-color: rgba(76,175,80,0.4); }
+    .note-pill.active.note-B { background: rgba(245,166,35,0.12); color: #C88A00; border-color: rgba(245,166,35,0.4); }
+    .note-pill.active.note-q { background: rgba(150,150,150,0.1); color: var(--mid-grey); border-color: rgba(150,150,150,0.4); }
+
+    .divider-pill { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+    .reset-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1px solid rgba(252,71,44,0.3);
+      background: transparent;
+      color: var(--coral);
+      transition: all 0.18s ease;
+      margin-left: auto;
+    }
+
+    .reset-btn:hover { background: rgba(252,71,44,0.1); }
+
+    .results-count {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--pale-grey);
+      letter-spacing: 0.04em;
+      margin-top: 14px;
+    }
+
+    .results-count strong { color: var(--coral); }
+
+    /* ===== GRID & SKELETON ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 1024px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px)  { .grid { grid-template-columns: 1fr; } }
+
+    .skeleton-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      animation: skeleton-pulse 1.4s ease-in-out infinite;
+    }
+
+    .skeleton-line { background: var(--light-grey); border-radius: 6px; margin-bottom: 10px; }
+
+    @keyframes skeleton-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      opacity: 0;
+      animation: card-fadein 0.4s ease forwards;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(29,41,47,0.1), 0 0 0 1.5px var(--coral);
+      border-color: var(--coral);
+    }
+
+    @keyframes card-fadein {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+
+    .card-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--deep-blue);
+      line-height: 1.2;
+      flex: 1;
+    }
+
+    .note-badge {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 2px 9px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+
+    .note-badge.A { background: rgba(76,175,80,0.12); color: #2E9E45; border: 1px solid rgba(76,175,80,0.3); }
+    .note-badge.B { background: rgba(245,166,35,0.12); color: #C88A00; border: 1px solid rgba(245,166,35,0.3); }
+    .note-badge.q { background: var(--light-grey); color: var(--pale-grey); border: 1px solid var(--border); }
+
+    .card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .cat-badge {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 20px;
+      letter-spacing: 0.02em;
+      opacity: 0.9;
+    }
+
+    .card-service { font-size: 0.82rem; color: var(--pale-grey); font-style: italic; }
+
+    .card-details { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+
+    .card-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; color: var(--mid-grey); }
+    .card-row-icon { font-size: 0.85rem; flex-shrink: 0; margin-top: 1px; opacity: 0.5; }
+    .card-row a { color: var(--coral); text-decoration: none; }
+    .card-row a:hover { text-decoration: underline; }
+
+    .card-refs {
+      font-size: 0.78rem;
+      color: var(--pale-grey);
+      font-style: italic;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 64px 24px; }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 16px; }
+    .empty-state h3 { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--mid-grey); margin-bottom: 8px; }
+    .empty-state p { font-size: 0.9rem; color: var(--pale-grey); margin-bottom: 20px; }
+
+    .empty-reset-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 10px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid var(--coral);
+      background: rgba(252,71,44,0.1);
+      color: var(--coral);
+      transition: all 0.18s ease;
+    }
+
+    .empty-reset-btn:hover { background: rgba(252,71,44,0.2); }
+
+    /* ===== MODAL (detail + form) ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .modal {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      transform: scale(0.95) translateY(8px);
+      transition: transform 0.2s ease;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(29,41,47,0.15);
+    }
+
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--light-grey);
+      border: none;
+      color: var(--mid-grey);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .modal-close:hover { background: var(--border); color: var(--deep-blue); }
+
+    .modal-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--deep-blue);
+      margin-bottom: 8px;
+      padding-right: 40px;
+      line-height: 1.2;
+    }
+
+    .modal-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .modal-divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    .modal-section-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--pale-grey);
+      margin-bottom: 6px;
+    }
+
+    .modal-section-value { font-size: 0.92rem; color: var(--deep-blue); line-height: 1.5; }
+    .modal-section-value a { color: var(--coral); text-decoration: none; }
+    .modal-section-value a:hover { text-decoration: underline; }
+    .modal-section { margin-bottom: 16px; }
+
+    .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+
+    .copy-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid rgba(252,71,44,0.35);
+      background: rgba(252,71,44,0.07);
+      color: var(--coral);
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .copy-btn:hover { background: rgba(252,71,44,0.14); }
+    .copy-btn.copied { border-color: rgba(76,175,80,0.4); background: rgba(76,175,80,0.08); color: #2E9E45; }
+
+    /* ===== FORM MODAL ===== */
+    .form-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--deep-blue);
+      margin-bottom: 6px;
+      padding-right: 40px;
+    }
+
+    .form-subtitle {
+      font-size: 0.83rem;
+      color: var(--pale-grey);
+      margin-bottom: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mid-grey);
+    }
+
+    .form-label .required { color: var(--coral); margin-left: 2px; }
+
+    .form-input, .form-select, .form-textarea {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--deep-blue);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      padding: 10px 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--pale-grey); }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: rgba(252,71,44,0.5);
+      box-shadow: 0 0 0 3px rgba(252,71,44,0.08);
+    }
+
+    .form-input.error, .form-select.error { border-color: rgba(252,71,44,0.7); }
+
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A6A6A8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 34px;
+      cursor: pointer;
+    }
+
+    .form-select option { background: var(--white); color: var(--deep-blue); }
+
+    .form-textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+
+    .note-selector { display: flex; gap: 8px; }
+
+    .note-option {
+      flex: 1;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--light-grey);
+      color: var(--pale-grey);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .note-option:hover { background: var(--border); color: var(--mid-grey); }
+    .note-option.selected.A { background: rgba(76,175,80,0.12); color: #2E9E45; border-color: rgba(76,175,80,0.4); }
+    .note-option.selected.B { background: rgba(245,166,35,0.12); color: #C88A00; border-color: rgba(245,166,35,0.4); }
+    .note-option.selected.q { background: var(--light-grey); color: var(--mid-grey); border-color: #ccc; }
+
+    .form-divider { height: 1px; background: var(--border); margin: 6px 0; grid-column: 1/-1; }
+
+    .form-actions { display: flex; gap: 10px; margin-top: 22px; justify-content: flex-end; }
+
+    .btn-cancel {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--mid-grey);
+      transition: all 0.15s;
+    }
+
+    .btn-cancel:hover { background: var(--light-grey); color: var(--deep-blue); }
+
+    .btn-submit {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      background: var(--coral);
+      color: var(--white);
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-submit:hover { background: #e03a22; }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .form-error-msg {
+      font-size: 0.78rem;
+      color: #FF6B6B;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .form-success-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(76,175,80,0.08);
+      border: 1px solid rgba(76,175,80,0.3);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      color: #2E9E45;
+      margin-bottom: 18px;
+    }
+
+    /* ===== CONFIG SECTION ===== */
+    .config-section { max-width: 1400px; margin: 0 auto 48px; padding: 0 24px; }
+
+    .config-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--pale-grey);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .config-toggle:hover { color: var(--mid-grey); border-color: #ccc; background: var(--light-grey); }
+
+    .config-body {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 10px;
+    }
+
+    .config-body.open { display: block; }
+
+    .config-body h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--deep-blue);
+      margin-bottom: 6px;
+    }
+
+    .config-body p { font-size: 0.82rem; color: var(--mid-grey); margin-bottom: 14px; }
+
+    .config-steps { list-style: none; counter-reset: step; }
+
+    .config-steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 12px;
+      font-size: 0.83rem;
+      color: var(--mid-grey);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .config-steps li::before {
+      content: counter(step);
+      background: rgba(252,71,44,0.1);
+      color: var(--coral);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .config-steps code {
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: var(--light-grey);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--deep-blue);
+      word-break: break-all;
+    }
+
+    .sql-block {
+      background: #F8F7F5;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--mid-grey);
+      white-space: pre;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    /* ===== ARCHIVE TOGGLE BAR ===== */
+    .archive-mode-bar {
+      background: rgba(245,166,35,0.09);
+      border-bottom: 1px solid rgba(245,166,35,0.25);
+      padding: 10px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: #9A6700;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .archive-mode-bar strong { font-weight: 600; }
+
+    .btn-back-active {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1px solid rgba(245,166,35,0.5);
+      background: rgba(245,166,35,0.12);
+      color: #9A6700;
+      transition: all 0.15s;
+      margin-left: auto;
+    }
+
+    .btn-back-active:hover { background: rgba(245,166,35,0.22); }
+
+    /* ===== MAP SECTION ===== */
+    .map-section { margin-bottom: 24px; }
+
+    .map-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--mid-grey);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 10px;
+    }
+
+    .map-toggle:hover { border-color: var(--coral); color: var(--coral); }
+
+    .map-body {
+      display: none;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px 16px;
+    }
+
+    .map-body.open { display: block; }
+
+    .map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .map-header-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pale-grey);
+    }
+
+    .map-region-active {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      color: var(--coral);
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-clear-btn {
+      font-size: 0.72rem;
+      background: none;
+      border: 1px solid rgba(252,71,44,0.3);
+      border-radius: 12px;
+      color: var(--coral);
+      padding: 2px 9px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .map-clear-btn:hover { background: rgba(252,71,44,0.08); }
+
+    .map-svg-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .map-img-container {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .map-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .map-province {
+      fill: #d6d6d6;
+      stroke: #ffffff;
+      stroke-width: 1.5;
+      cursor: pointer;
+      transition: fill 0.18s, stroke 0.18s, stroke-width 0.18s;
+    }
+
+    .map-province:hover { fill: rgba(252,71,44,0.30); stroke: var(--coral); stroke-width: 2; }
+
+    .map-province.has-data { fill: #c8c8c8; }
+    .map-province.has-data:hover { fill: rgba(252,71,44,0.35); stroke: var(--coral); stroke-width: 2; }
+    .map-province.active   { fill: rgba(252,71,44,0.30); stroke: var(--coral); stroke-width: 2.5; }
+
+    .map-label {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      fill: rgba(29,41,47,0.70);
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      filter: drop-shadow(0px 0px 3px rgba(255,255,255,0.95));
+    }
+
+    .map-label.active { fill: var(--coral); font-weight: 700; }
+
+    /* ===== REGION BADGE (cards) ===== */
+    .region-badge {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--mid-grey);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+
+    /* ===== ARCHIVE LINK (in controls) ===== */
+    .archive-link {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--pale-grey);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .archive-link:hover { color: var(--mid-grey); background: var(--light-grey); }
+    .archive-link .archive-count {
+      background: var(--light-grey);
+      color: var(--mid-grey);
+      border-radius: 10px;
+      padding: 0 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    /* ===== ARCHIVE CARD STYLE ===== */
+    .card.is-archived {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+
+    .archived-tag {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9A6700;
+      background: rgba(245,166,35,0.12);
+      border: 1px solid rgba(245,166,35,0.3);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    /* ===== ARCHIVE / RESTORE BUTTONS in modal ===== */
+    .btn-archive-action {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-archive-action.archive {
+      border: 1px solid rgba(245,166,35,0.4);
+      background: rgba(245,166,35,0.08);
+      color: #9A6700;
+    }
+
+    .btn-archive-action.archive:hover { background: rgba(245,166,35,0.16); }
+
+    .btn-archive-action.restore {
+      border: 1px solid rgba(76,175,80,0.4);
+      background: rgba(76,175,80,0.08);
+      color: #2E9E45;
+    }
+
+    .btn-archive-action.restore:hover { background: rgba(76,175,80,0.15); }
+
+    /* ===== AUTH GATE ===== */
+    #auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .auth-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px 44px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 4px 40px rgba(29,41,47,0.08);
+    }
+
+    .auth-logo { display: block; margin-bottom: 24px; }
+    .auth-logo-img { height: 90px; width: auto; display: block; margin: 0 auto; }
+
+    .auth-card h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--deep-blue);
+      margin-bottom: 8px;
+    }
+
+    .auth-card p {
+      font-size: 0.88rem;
+      color: var(--mid-grey);
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .btn-microsoft {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 10px;
+      border: 1px solid #8C8C8C;
+      background: var(--white);
+      color: #3C3C3C;
+      font-family: 'Segoe UI', 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-microsoft:hover { background: #F3F3F3; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .btn-microsoft:active { background: #E8E8E8; }
+    .btn-microsoft:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .auth-error {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: #D93025;
+      background: rgba(217,48,37,0.07);
+      border: 1px solid rgba(217,48,37,0.2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: none;
+    }
+
+    /* ===== USER PILL (header) ===== */
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--light-grey);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 10px 4px 5px;
+      font-size: 0.78rem;
+      color: var(--deep-blue);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      max-width: 220px;
+    }
+
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--coral);
+      color: var(--white);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-signout {
+      background: none;
+      border: none;
+      color: var(--pale-grey);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .btn-signout:hover { color: var(--coral); }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ccc; }
+
+    @media (max-width: 560px) {
+      header { padding: 14px 16px; }
+      .header-title { display: none; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH GATE (shown when not authenticated) -->
+  <div id="auth-gate" style="display:none;">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <img src="images/ignity_tagline.png" alt="IGNITY â€” Start to Scale" class="auth-logo-img" />
+      </div>
+      <h2>Service Provider Directory</h2>
+      <p>Connectez-vous avec votre compte Microsoft IGNITY pour accÃ©der Ã  l'annuaire des prestataires.</p>
+      <button class="btn-microsoft" id="btn-signin-ms">
+        <!-- Microsoft logo -->
+        <svg width="20" height="20" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="9" height="9" fill="#F25022"/>
+          <rect x="11" y="1" width="9" height="9" fill="#7FBA00"/>
+          <rect x="1" y="11" width="9" height="9" fill="#00A4EF"/>
+          <rect x="11" y="11" width="9" height="9" fill="#FFB900"/>
+        </svg>
+        Se connecter avec Microsoft
+      </button>
+      <div class="auth-error" id="auth-error"></div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <a class="logo" href="#">
+        <img src="images/ignity_tagline.png" alt="IGNITY" class="logo-img" />
+      </a>
+      <span class="header-title">Service Provider Directory</span>
+    </div>
+    <div class="header-right">
+      <span class="provider-count"><strong id="total-count">â€”</strong> prestataires</span>
+      <span id="data-badge" class="loading">â³ chargementâ€¦</span>
+      <!-- User pill â€” populated by JS after login -->
+      <div class="user-pill" id="user-pill" style="display:none;">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <span class="user-name" id="user-name"></span>
+        <button class="btn-signout" id="btn-signout" title="Se dÃ©connecter">âœ•</button>
+      </div>
+      <button class="btn-add" id="btn-add">ï¼‹ Ajouter</button>
+    </div>
+  </header>
+
+  <!-- ARCHIVE MODE BANNER (hidden by default) -->
+  <div class="archive-mode-bar" id="archive-mode-bar" style="display:none;">
+    ðŸ“¦ <strong>Mode archives</strong> â€” Vous consultez les prestataires archivÃ©s.
+    <button class="btn-back-active" id="btn-leave-archive">â† Retour Ã  la liste</button>
+  </div>
+
+  <!-- MAIN -->
+  <main>
+    <div class="controls">
+      <div class="search-wrapper">
+        <span class="search-icon">ðŸ”</span>
+        <input type="text" id="search-input" placeholder="Rechercher un prestataire, service, contactâ€¦" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="filters-row">
+        <span class="filter-label">CatÃ©gorie</span>
+        <div id="cat-filters" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        <div class="divider-pill"></div>
+        <span class="filter-label">Note</span>
+        <button class="note-pill note-A" data-note="A">A</button>
+        <button class="note-pill note-B" data-note="B">B</button>
+        <button class="note-pill note-q" data-note="?">?</button>
+        <button class="reset-btn" id="reset-btn">âœ• RÃ©initialiser</button>
+      </div>
+      <div class="results-count" id="results-count"></div>
+      <div style="margin-top:10px;">
+        <button class="archive-link" id="btn-show-archive">
+          ðŸ“¦ Archives <span class="archive-count" id="archive-count">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAP SECTION -->
+    <div class="map-section">
+      <button class="map-toggle" id="map-toggle">ðŸ—º Filtrer par province</button>
+      <div class="map-body" id="map-body">
+        <div class="map-header">
+          <span class="map-header-label">Cliquez sur une province</span>
+          <span class="map-region-active" id="map-region-active">
+            <span id="map-region-name"></span>
+            <button class="map-clear-btn" id="map-clear-btn">âœ• Tout afficher</button>
+          </span>
+        </div>
+        <div class="map-svg-wrap">
+          <div class="map-img-container">
+            <svg class="map-svg" id="belgium-map" viewBox="0 0 920 870.5" xmlns="http://www.w3.org/2000/svg">
+              <!-- Background fill so SVG looks like the PNG -->
+              <rect width="920" height="870.5" fill="transparent"/>
+
+              <!-- P10 â€” Flandre-Occidentale -->
+              <path class="map-province" id="prov-west-vl" data-name="Flandre-Occidentale" style="fill:rgba(200,200,200,0.01)"
+                d="M235,313.8l5.4,15.9l-9.9,11.1l0.1,0.4l-3.9,0.7l-16.3,10.2l-6.6,6.3l-3.4-1.1l-8.6-13.3l-7.2,0.7l-7.7-4.5l-13.1,0.9l-3.3,2.1c-1.4-2.6-3-5.2-5.1-7.6c-4-11.1-15.5,7.7-23.7,0.8c-0.8,0.3-1.6,0.6-2.4,0.9l-4.4-4.4l-0.3-6.5l-2.3-1.8l-6.4,2.5l-6.8,2.1l-0.7,1.5l2.7,4.4l-6,3.5l-6.4,5.6l-11.1-2.6l-1.1,5.8l-1,4.3l4.3,6.6l-0.9,0.6c-6.2-5.2-18.9,1.7-17.9-13.5c-7.8-4.6-10.3-18.9-17.9-23.3c-9.8-3.1-17.6,3.9-20.2-11.7c-7-1.8,4.8-20.5-5.2-24.1c5.7-7,8.9-16.5,3.5-26.5c-13.3-2.9-7-18.8-11.3-28.8c-6.4-10.7,12-13.8,18.6-21l53.5-32.4l27.1-17.2c13.8-10.1,27.5-20.1,44-25.2c4-8.8,2.5,2.2,13.9-3.7c8.7-1.4,25.9-14.6,29.2-6.1c5.8,9.1-1.9,16.8-2,22.8c2.1,1.8,3.9,4.1,5.8,6.4l3.3,14.9l-6.7,17.5l7.6,14.6l-8,13.1l-7,7l23.6,15l-2.6,8l-3.5,26.7l9.9,3.8l-8.3,16.6l9.2,0.9l1.6,13.7L235,313.8z"/>
+              <text class="map-label" id="lbl-west-vl" x="130" y="230">Fl. Occ.</text>
+
+              <!-- P11 â€” fragment cÃ´tier Flandre-Occidentale -->
+              <path class="map-province" data-name="Flandre-Occidentale" style="fill:rgba(200,200,200,0.01)"
+                d="M90.1,358l-4.3-6.6l1-4.3l1.1-5.8l11.1,2.6l6.4-5.6l6-3.5l-2.7-4.4l0.7-1.5l6.8-2.1l6.4-2.5l2.3,1.8l0.3,6.5l4.4,4.4c-7.7,3-13.9,7.9-21.4,10.4c-2.7,7.9-4.7,21.3-16.5,14.6c-0.6-1.6-1.4-2.7-2.4-3.5L90.1,358z"/>
+
+              <!-- P8 â€” Flandre-Orientale -->
+              <path class="map-province" id="prov-oost-vl" data-name="Flandre-Orientale" style="fill:rgba(200,200,200,0.01)"
+                d="M328.3,352.6l-4-6.2l-19.4-0.2l-6.6-2.7l-2.9-5.4l-11.3-1.8l-8.6,2.9l-2.9,8.6l-7,5.6l-16.5-2.7l-5.4-8.4l-6.3-2.3l-6.8,1.1l-0.1-0.4l9.9-11.1l-5.4-15.9l-5.4-7.6l-1.6-13.7l-9.2-0.9L227,275l-9.9-3.8l3.5-26.7l2.6-8l-23.6-15l7-7l8-13.1l-7.6-14.6l6.7-17.5l-3.3-14.9c4.7,5.8,9.2,12,16.1,13.2c15.2,2.6,17.9-5.8,14.6-18.3c7,0.8,15.2,3.6,16.1-4c11.1,7.8,24,11.3,37.6,12.2c14.3-0.3,0.3,20.5,13.8,21.2c16.2-2.6,12.2-3.4,21.8,1.4c6.9-4.1,17.4-6.5,26.4-13.5c16.7-1.2,29.5-16.2,40.5-28.1c4.9-2.6,6.5-5.8,7.1-8.8l7,0.9l4.7,12.9l8.1,7.2l-2.7,11.5l-4.5,2.5l4.8,16.3l5.6,8.8l-1.4,16.9l-9.9,4.3l-14,0.2l-9.5,4.5l-0.7,7.4l6.1,8.6l-3.4,8.6l5,5.4l5.6-3.8l0.3,2.5l0.6,4.5l-4.5,8.6l-13.6,5.2l-3.2,4.5l2.3,8.8l-2.9,8.4l-4.3-0.7l-6.1-2.7l-4.1,12l-0.5,7.9l-7,12l5,11.5l-7,9l-14,3.8l-5.9-2.3l-5.9,7.5l4.7,8.1l-11.1,2L328.3,352.6z"/>
+              <text class="map-label" id="lbl-oost-vl" x="258" y="220">Fl. Or.</text>
+
+              <!-- P9 â€” Anvers -->
+              <path class="map-province" id="prov-antwerp" data-name="Anvers" style="fill:rgba(200,200,200,0.01)"
+                d="M405.8,244.6l-0.1,0l-0.3-2.5l-5.6,3.8l-5-5.4l3.4-8.6l-6.1-8.6l0.7-7.4l9.5-4.5l14-0.2l9.9-4.3l1.4-16.9l-5.6-8.8l-4.8-16.3l4.5-2.5l2.7-11.5l-8.1-7.2l-4.7-12.9l-7-0.9c1.2-6.5-2.6-12.2,10.1-10.1c13.1-4.8,13.7,3.8,23.3,5.7c19.1,3.7,7.8-13.1,1.3-21.7c-6.8-13.8,15-13,20.7-20.5c17.3-6.1,13.8,5.6,18.1,17.8c9.5-4.4,27.9,9.5,34.1-5.2c5.2-7.8,7.9-19.5,18.1-22c16.4,3.1,7,14.9,9.5,24.7c2.5,3.4-24.8,3.5-2.3,8.8c12.1-6.4,22.7,6.7,29.9,2.4c10.5-7.8,16.9-17.5,20.1-27.8c4.4,1.8,18.2,9.5,13.9,22.9c-10.2,13.1,11.7,19,11,32.8c-0.6,10.6,30.1-4.9,21.3,14.6c-2.2,5.2-1.3,7.6,1.2,8.6l-6.8,14.6l3.4,6.1l5.9,2.7l4.8,13.8l-4.3,8l-8.2,0.8l-8.2,6.9l-5.6-0.3l-7.5,2.4l-9.5,11.2l-10.4,1.6l-5.8,3.4l-3.2,7.5l-5.5,3.5l-0.5,0.3l-8.5,0.8l-10.7,5l-6.1,1.1l-3.1,2.6l-5.1-0.3l-8.8-7.8l-15.2,4.8l-5.5,1.4l-2.9-2.6l-9,2.7l-9,3l-2.1,4l-20.2-2.6l-2.1-2.4l-6.2,5.3l-4.8-3.2l-8.8,2.4l-4.3-1.6l-1.3-2.6l-2.4-2.6l-4.8-2.9l-17.6-8.5l-4.2,3.7L405.8,244.6z"/>
+              <text class="map-label" id="lbl-antwerp" x="490" y="165">Anvers</text>
+
+              <!-- P6 â€” Limbourg -->
+              <path class="map-province" id="prov-limburg" data-name="Limbourg" style="fill:rgba(200,200,200,0.01)"
+                d="M605.5,360.5l1.4-7.5l-2.3-6.6l2.3-4.9l-1.4-4.6l10.2-12.4l-4.8-5.1l4.3-14.4l8.5-8.8l-0.6-6.8l-14.2-4.5l-13.6,1.2l-5.9-5.7l1.2-3.5l9-9.7l-1.2-6l6.8-1.5l3.7-11.3l5.2,1.4l1.1-6.9L610,239l-9.7,0.6l-2.5,4.2l1.7,5.2l-9,0.3l-9.4-5.9l-4,1.9l-3.2-2.5l0,0l5.5-3.5l3.2-7.5l5.8-3.4l10.4-1.6l9.5-11.2l7.5-2.4l5.6,0.3l8.2-6.9l8.2-0.8l4.3-8l-4.8-13.8l-5.9-2.7l-3.4-6.1l6.8-14.6c5.3,2,17.7-2.4,23.4-0.2c6.2-8.4,19.8,2.5,28.3-7.9c4.8-11.5,23.6,3.7,21.2,12.9c0.9,10.1,11,20.9,22.5,20.5c9.8,6.8,21.7-2.3,31.4,5.7c-0.8,9.1,17.6,3.8,12.2,14.4c-14.4,3.8,1.8,11.1-5,14.6c-10.3-3,0.4,16.3-10.5,12c-6.4,9.5,2.3,15.6-3.8,25.9c-13.8,9.1-3.3,9.9-2.2,14.6c-2.4,10.8-11.1,13.6-15,21.6c-8.4,3.8-13.9,16.3-3.2,23.1c3.1,2.6,4.9,6,5.7,9.5l0,0l-26.3,11.8l-11.9,8.8l-6.7,3.7l-17.1,3.8l-7.8-7.2l-7.9,1.1l-16.5,7l-8.3,0.8l-6.2-2.7l-5,0.6l-6.2,8.5l-3.9,1l-6.2-4.5l-2.6,0.8l-1.7-0.3L605.5,360.5z"/>
+              <text class="map-label" id="lbl-limburg" x="720" y="230">Limbourg</text>
+
+              <!-- P3 â€” Limbourg exclave (Voeren) -->
+              <path class="map-province" data-name="Limbourg" style="fill:rgba(200,200,200,0.01)"
+                d="M788.5,349.6l0.6,3.6l-6.8,7.4l-11.1-2.3l-3.8,0.2l-7.2-9.4l-5.1-2.3l-3.3,2.2l-0.6-3.6l-1.7-0.5l-3.4,4.4l-7-2.5l-1.8-4.4c5.5-1.7,11.7,1.7,14.2-4.5c8.4-12.1,11.1,14.5,22.6,1.9c4.8,0.5,7.6,1.3,12,3.1l-0.4,4.4L788.5,349.6z"/>
+
+              <!-- P5 â€” Brabant flamand (avec trou Bruxelles) -->
+              <path class="map-province" id="prov-vl-brabant" data-name="Brabant flamand" fill-rule="evenodd" style="fill:rgba(200,200,200,0.01)"
+                d="M623.1,289.4l0.6,6.8l-8.5,8.8l-4.3,14.4l4.8,5.1l-10.2,12.4l1.4,4.6l-2.3,4.9l2.3,6.6l-1.4,7.5l0,0.2l-7.6-1.4l-12-13.8l-0.3-0.2l-5.9-4.2l-7.2-0.5l-5,4.6l-4.5,0.8l-8.2-6.7l-4.3-1l-5.8,1.9l-4.5-3.9l-4.3-0.5l-11-8l-8.5,0.2l-6.9,2.4l-8-1.3l-2.4,3.5l0,10.2l-1.8,2l-3.5,1.8l-2.5-2.3l-3.7-2.6l-4.2,1.6l-11.9,8l-3.8-0.2l-2.1-4.2l-3.1-2.4l-4.6-0.2l-11.7,4.8l-12,7.5l-4.2-4.5l-3.2,1.1L421,362l-4.6,3.4l-8.3,0.2l-20-9.6l-5.1-1.1L375,358l-15.8,6.4l-15,3l-9-1.6l-7.5-5.9l0.6-7.3l0.1,0.1l11.1-2l-4.7-8.1l5.9-7.5l5.9,2.3l14-3.8l7-9l-5-11.5l7-12l0.5-7.9l4.1-12l6.1,2.7l4.3,0.7l2.9-8.4l-2.3-8.8l3.2-4.5l13.6-5.2l4.5-8.6l-0.6-4.5l0.1,0l5-1.6l4.2-3.7l17.6,8.5l4.8,2.9l2.4,2.6l1.3,2.6l4.3,1.6l8.8-2.4l4.8,3.2l6.2-5.3l2.1,2.4l20.2,2.6l2.1-4l9-3l9-2.7l2.9,2.6l5.5-1.4l15.2-4.8l8.8,7.8l5.1,0.3l3.1-2.6l6.1-1.1l10.7-5l8.5-0.8l0.5-0.3l0,0l3.2,2.5l4-1.9l9.4,5.9l9-0.3l-1.7-5.2l2.5-4.2l9.7-0.6l5.2,3.7l-1.1,6.9l-5.2-1.4l-3.7,11.3l-6.8,1.5l1.2,6l-9,9.7l-1.2,3.5l5.9,5.7l13.6-1.2L623.1,289.4z M453.6,334.4l7.1-4.7l-6.5-5.3l1.1-3.2l3.6-1l-2.2-5.1l-0.7-5.6l-8.2-3.9l0.6-4l2.3-3.3l-1.9-5.6l-6.2-5.9l-4.3,6l-8.7-1.4l-10.2,4.6l-1.1,4.7l-3.4,4.4l1.6,4.4l-1.1,3.7l-6.3,2.9l-1.7,4.7l7.9,3.5l4.6-0.9l7.6,13.1l7.6,0.8l3.7,2.5L453.6,334.4z"/>
+              <text class="map-label" id="lbl-vl-brabant" x="480" y="295">Bt. flamand</text>
+
+              <!-- Bruxelles â€” tracÃ© du trou de P5 utilisÃ© comme rÃ©gion cliquable -->
+              <path class="map-province" id="prov-brussels" data-name="Bruxelles" style="fill:rgba(200,200,200,0.01)"
+                d="M453.6,334.4l7.1-4.7l-6.5-5.3l1.1-3.2l3.6-1l-2.2-5.1l-0.7-5.6l-8.2-3.9l0.6-4l2.3-3.3l-1.9-5.6l-6.2-5.9l-4.3,6l-8.7-1.4l-10.2,4.6l-1.1,4.7l-3.4,4.4l1.6,4.4l-1.1,3.7l-6.3,2.9l-1.7,4.7l7.9,3.5l4.6-0.9l7.6,13.1l7.6,0.8l3.7,2.5L453.6,334.4z"/>
+              <text class="map-label" id="lbl-brussels" x="432" y="316" style="font-size:11px">BXL</text>
+
+              <!-- P7 â€” Hainaut -->
+              <path class="map-province" id="prov-hainaut" data-name="Hainaut" style="fill:rgba(200,200,200,0.01)"
+                d="M484.4,420.1l0.2,0l0,0.5l-4.6,16.5l5.9,0.7l2.4,5.4l-5.2,16.1l8.7,3.1l-4.6,9.8l1.7,5.7l-5.2,12l3.3,5l-2.6,5.5l-13.5,1.7l-5.9-4.1l-3.3,0.4l-8,8.7l-6.8-2l-10.9,8.7l-17.6,8.5v3.5l11.8,8.3l3.7-2.4l8.7,0.2l-0.7,15l-5.9,10.9l6.1,14.6l-1.5,5.9l1.3,20.3l5,1.7l0.9,16.3l5.9,14l-4.4,6.3c-7.7-0.8-15.6-4-22.1-7c-9.5-6.5-22.7,3.1-32.2,0.9c-6.9-7.8-9.4-7.9-11.7-18.1c-3.6-14.7,10.9-13.6,18.8-20.5c2-8.9-9.7-13.6-5.6-23.7c-10.3,0.8-22.9,1.4-10.6-10.9c0.3-10-0.5-18,5.5-24.7c14.7-5.8,6.2-16.4-2.6-20.5c2.5,9.6-7.5,15.2-9.7,1.2c-1.4-11.9-13.3-8.6-16.3-19.1c-6.1-11-12.9,0.9-20.8-2.2c-11.2,9.8-19.6,2-28.6-2.7c-6.1,4.1-17.9-5.5-24.1,4.9c-0.2,10-8.3,14.4-12.4,4.3c-6.6-9.8-3-19.5-1.6-30c-0.4-11.2-6-17.8-11.9-26c-6.9-6-16.9-4.8-27.2-1.3c2.1-6.4-1.6-24.7-11.3-8.8c-6.8,1.1-17.2,11.3-22.8,2.7c-12.8-1.9-20.5-13.4-17.7-23c3.1-11.4-6.5-19.6-7.8-30c0.5-8.2,10.4-18.7-4.5-22.6c-5.5-3.3-7.9-9.9-11.5-16.6l3.3-2.1l13.1-0.9l7.7,4.5l7.2-0.7l8.6,13.3l3.4,1.1l6.6-6.3l16.3-10.2l3.9-0.7l6.8-1.1l6.3,2.3l5.4,8.4l16.5,2.7l7-5.6l2.9-8.6l8.6-2.9l11.3,1.8l2.9,5.4l6.6,2.7l19.4,0.2l4,6.2l-0.6,7.3l7.5,5.9l9,1.6l15-3L375,358l0.1,0.2l0.2,3.9l-3.9,7.6l1.3,13.9l5.2,4.8l4.8-0.9l5.9-8.3h6.1l2.4,6.1v3.9l11.1,3.9l0.6,4.1l12.6,12.2l5,1.7l1.5,7.4l6.1-4.4l8.1-2.6l10.7,2.8l5.9-0.4l-0.4,8.7l9.2,0.7l7,0.2L484.4,420.1z"/>
+              <text class="map-label" id="lbl-hainaut" x="210" y="430">Hainaut</text>
+
+              <!-- P4 â€” Namur -->
+              <path class="map-province" id="prov-namur" data-name="Namur" style="fill:rgba(200,200,200,0.01)"
+                d="M578,385.4L578,385.4l1.6,12.2l4.6,2.6l8.5,16.8l-3.5,11.1l10-2.8l6.8,8.7l7.4-0.6l3.7,12l8.9-0.6l2.8,4.4l4.6,4.4l0.6,15.5l12,5.4v6.3l2,2.2l13.7-6.5l8.9,2.5l-0.6,14.7l-9.6,9.6l10-0.2v10.5l-11.3,8.1l-5.9,6.1l-10.7,0.2l-2.4,4.1l-10.2,5.5l11.8,17.9l3.9,6.8l-7.2,7l3.9,5.2l-2.8,2.2l-26.3,4.3l-8.9-0.4l-4.1,2.6l-6.5-8.3l-1.7,18.3l-8.1,6.5l-8.7,6.5l4.6,5l3,10.9l4.1,2.2l7.8-1.5l8.9,8.1l-0.4,7.2l3.5,5.5l-12.4,7.4l-0.4,4.6l-10,9.6l-5,2.4l-2.6,13.1l-3.9,7.4c-2.4-0.3-4.8,0.8-7.3,4c-8.9,2-24.9,2.2-14-9.1c-1.2-9.8-8.1-15-0.5-24.8c7.5-8.6-2.5-22.9-11.4-24.1c-16.8-3.2,4.7-14.5-1.5-23.4c7.6-10-0.2-14.8,6.3-23.5c4.6-8,6.1-3.4,9.7-18.1c4.7-6.3-16.4-16-19.7-6.8c-11.1,4.3-9,17.5-21.6,19.3c-11.4,11.7,4.8,15.5-4.2,28.6c0.9,12.7-17,8.5-24.9,12.3c-7.2,5.6-13.9,13.2-24.6,14.6c-2.9,0.6-6,0.7-9.1,0.4l4.4-6.3l-5.9-14l-0.9-16.3l-5-1.7l-1.3-20.3l1.5-5.9l-6.1-14.6l5.9-10.9l0.7-15l-8.7-0.2l-3.7,2.4l-11.8-8.3v-3.5l17.6-8.5l10.9-8.7l6.8,2l8-8.7l3.3-0.4l5.9,4.1l13.5-1.7l2.6-5.5l-3.3-5l5.2-12l-1.7-5.7l4.6-9.8l-8.7-3.1l5.2-16.1l-2.4-5.4l-5.9-0.7l4.6-16.5l0-0.5l-0.4-6.3l5.7-2.8l11.8,2.2l2.6-1.7l-2.4-8.7l1.3-6.3l6.8,2.6l10-3l1.3,3.9l3.5,2.8l7.4-1.8l24.8-8.7l6.1-4.6l8.9-5.2L578,385.4z"/>
+              <text class="map-label" id="lbl-namur" x="490" y="530">Namur</text>
+
+              <!-- P1 â€” LiÃ¨ge -->
+              <path class="map-province" id="prov-liege" data-name="LiÃ¨ge" style="fill:rgba(200,200,200,0.01)"
+                d="M737.2,342.1c0,0.1-0.1,0.2-0.1,0.2c0.1,0,0.1,0,0.2-0.1l1.8,4.4l7,2.5l3.4-4.4l1.7,0.5l0.6,3.6l3.3-2.2l5.1,2.3l7.2,9.4l3.8-0.2l11.1,2.3l6.8-7.4l-0.6-3.6l-2.8-2.6l0.4-4.4c1.3,0.5,2.7,1.1,4.4,1.8c9.6-4.4,21.1-2.3,28.8,4.3c-7.6,15.1,14.3,0.2,17.8,10.3c0.1,10.3,21.1,18.9,11.8,25.6c2.1,9.5,19,2.2,23.1,8c-4.4,12.2-8.4,8.9-15.6,17.7c-12,7,0.2,13,2,21.6c3.6,9.4,15,0.7,22.9,5.4c10.6,2.6,7.2,14.9,14.8,21.5c-0.1,9.3-13.8,19.6-2.3,26.2c13.9,6.2,5.8,23.7-5.7,15.8c-12.9-4.9-9.2,14.4-15,18.8c-10.8-2.2-15.7,8.8-22.9,11.3c-3.8,6.5,10.8,20.9-4.1,21.3c-10.2,0.7,5.5,16.3-7,15.2c-1.4-8.2-6.1-21-14.1-7.8c-5-2-7.1-5.8-9.8-7.9l0.6-8.7l-1.2-4.1l-1.6-32.9l-9.1-8.5l-26.1-4.4l1.7,9.6l-5,8.5l8.3,5l-3.9,2.8l-14.4,3.5l-3.5-2.4l-14.4,1.1l5.5-14.2l-9.8-2.8l-0.4-8.5l3.5-6.8l-13.1-3.9L717.7,473l-12,1.3l-10.5-10.7l-6.5,4.1l-10.2-8.3l-3.7,2.8l3.3,9.4l-7.4,6.8l0,0.3l-8.9-2.5l-13.7,6.5l-2-2.2v-6.3l-12-5.4l-0.6-15.5l-4.6-4.4l-2.8-4.4l-8.9,0.6l-3.7-12L606,434l-6.8-8.7l-10,2.8l3.5-11.1l-8.5-16.8l-4.6-2.6l-1.5-12.2l0,0l1.9-15.7l4.3-7.4l-4.8-8l4.9-2.9l0.6-5.6l0.4-0.5l0.3,0.2l12,13.8l7.6,1.4l1.7,0.3l2.6-0.8l6.2,4.5l3.9-1l6.2-8.5l5-0.6l6.2,2.7l8.3-0.8l16.5-7l7.9-1.1l7.8,7.2l17.1-3.8l6.7-3.7l11.9-8.8l26.3-11.8l0,0C740.8,332.4,739.7,337.8,737.2,342.1z"/>
+              <text class="map-label" id="lbl-liege" x="740" y="430">LiÃ¨ge</text>
+
+              <!-- P2 â€” Luxembourg -->
+              <path class="map-province" id="prov-luxembourg" data-name="Luxembourg" style="fill:rgba(200,200,200,0.01)"
+                d="M670.6,478.8l0-0.3l7.4-6.8l-3.3-9.4l3.7-2.8l10.2,8.3l6.5-4.1l10.5,10.7l12-1.3l14.6,12.2l13.1,3.9l-3.5,6.8l0.4,8.5l9.8,2.8l-5.5,14.2l14.4-1.1l3.5,2.4l14.4-3.5l3.9-2.8l-8.3-5l5-8.5l-1.7-9.6l26.1,4.4l9.1,8.5l1.6,32.9l1.2,4.1l-0.6,8.7c-2.5-2-5.4-2.5-11.5,1c-2.9,9.3-5.4,18.1-17.6,22.5c0.5,12.7-12.2,15.3-8.3,25.9c-7,8.2-10.7,13.6-6.7,22.7c-9.5,4.3-15.5,10.2-16.3,22.3c-16.1,7.8,8.3,9.3,3.3,16.7c-6.9-2.8-7.8,10.6-6.3,14.7c-4,18.7,13.5,5.7,14.6,23.5c0.6,15,13.9,11.2,15.3,21.3c-15,11.8,10.1,10,5.2,19.2c-0.3,8-10.5,15-10.9,23.5c11.7,0.9-4.8,11.6-9.6,14.5c-8.9-10.5-12.5,1.8-18,1.3c-7,4.1-22.4-8.5-26.9,5.5c3.3,19-13.8-11.8-20,5.6c-13.2,3-11.1,9.8-21.3-1.3c13.1-5.2,0.8-14.9-0.5-22.3c0.6-8.4-18.3-22-20.6-14.9c-17.5,8.6,0.9-11.2-7.2-17c-7.4-12.9-17.6-4.9-25.9-9.5c-12.3,3.8-6.5-12.3-17.1-7c0.4-12.8-10.8-19.1-19.8-20.3c-5.8-3.4-11.4-11.3-17.1-11.9l3.9-7.4l2.6-13.1l5-2.4l10-9.6l0.4-4.6l12.4-7.4l-3.5-5.5l0.4-7.2l-8.9-8.1l-7.8,1.5l-4.1-2.2l-3-10.9l-4.6-5l8.7-6.5l8.1-6.5l1.7-18.3l6.5,8.3l4.1-2.6l8.9,0.4l26.3-4.3l2.8-2.2l-3.9-5.2l7.2-7l-3.9-6.8l-11.8-17.9l10.2-5.5l2.4-4.1l10.7-0.2l5.9-6.1l11.3-8.1v-10.5l-10,0.2l9.6-9.6L670.6,478.8z"/>
+              <text class="map-label" id="lbl-luxembourg" x="590" y="690">Luxembourg</text>
+
+              <!-- Brabant wallon â€” reconstruit gÃ©ographiquement -->
+              <path class="map-province" id="prov-brab-w" data-name="Brabant wallon" style="fill:rgba(200,200,200,0.01)"
+                d="M484.2,419.5l-7-0.2l-9.2-0.7l0.4-8.7l-5.9,0.4l-10.7-2.8l-8.1,2.6l-6.1,4.4l-1.5-7.4l-5-1.7l-12.6-12.2l-0.6-4.1l-11.1-3.9v-3.9l-2.4-6.1h-6.1l-5.9,8.3l-4.8,0.9l-5.2-4.8l-1.3-13.9l3.9-7.6l-0.2-3.9L375,358l7.5,5.9l9,1.6l15-3l15.8-6.4l8.1-1.1l5.1,1.1l20,9.6l8.3-0.2l4.6-3.4l3.2-1.1l4.2,4.5l12-7.5l11.7-4.8l4.6,0.2l3.1,2.4l2.1,4.2l3.8,0.2l11.9-8l4.2-1.6l3.7,2.6l2.5,2.3l3.5-1.8l1.8-2l0-10.2l2.4-3.5l8,1.3l6.9-2.4l8.5-0.2l11,8l4.3,0.5l4.5,3.9l5.8-1.9l4.3,1l8.2,6.7l4.5-0.8l5-4.6l7.2,0.5l5.9,4.2l0.3,0.2l0,0.2l-1.9,15.7l0,0l1.5,12.2l4.6,2.6l8.5,16.8l-3.5,11.1l-8.9,5.2l-6.1,4.6l-24.8,8.7l-7.4,1.8l-3.5-2.8l-1.3-3.9l-10,3l-6.8-2.6l-1.3,6.3l2.4,8.7l-2.6,1.7l-11.8-2.2l-5.7,2.8l0.4,6.3l0,0.5L484.2,419.5z"/>
+              <text class="map-label" id="lbl-brab-w" x="460" y="388">Bt. wallon</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" id="providers-grid">
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:65%"></div><div class="skeleton-line" style="height:12px;width:40%"></div><div class="skeleton-line" style="height:12px;width:80%"></div><div class="skeleton-line" style="height:12px;width:55%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:55%"></div><div class="skeleton-line" style="height:12px;width:35%"></div><div class="skeleton-line" style="height:12px;width:70%"></div><div class="skeleton-line" style="height:12px;width:50%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:70%"></div><div class="skeleton-line" style="height:12px;width:45%"></div><div class="skeleton-line" style="height:12px;width:60%"></div><div class="skeleton-line" style="height:12px;width:40%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:50%"></div><div class="skeleton-line" style="height:12px;width:30%"></div><div class="skeleton-line" style="height:12px;width:75%"></div><div class="skeleton-line" style="height:12px;width:45%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:60%"></div><div class="skeleton-line" style="height:12px;width:42%"></div><div class="skeleton-line" style="height:12px;width:68%"></div><div class="skeleton-line" style="height:12px;width:38%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="height:18px;width:48%"></div><div class="skeleton-line" style="height:12px;width:55%"></div><div class="skeleton-line" style="height:12px;width:72%"></div><div class="skeleton-line" style="height:12px;width:43%"></div></div>
+    </div>
+  </main>
+
+  <!-- CONFIG SECTION -->
+  <div class="config-section">
+    <button class="config-toggle" id="config-toggle">ðŸ”§ Configuration Supabase</button>
+    <div class="config-body" id="config-body">
+      <h3>Connecter la base de donnÃ©es Supabase</h3>
+      <p>Supabase est gratuit et ne nÃ©cessite aucun backend. Les prestataires ajoutÃ©s via le bouton "Ajouter" sont partagÃ©s entre tous les utilisateurs en temps rÃ©el.</p>
+      <ol class="config-steps">
+        <li>CrÃ©ez un compte gratuit sur <code>supabase.com</code> et crÃ©ez un nouveau projet</li>
+        <li>Dans l'Ã©diteur SQL, exÃ©cutez ce script pour crÃ©er la table :<div class="sql-block">CREATE TABLE providers (
+  id BIGSERIAL PRIMARY KEY,
+  categorie TEXT NOT NULL,
+  service TEXT NOT NULL,
+  prestataire TEXT NOT NULL,
+  note TEXT DEFAULT '',
+  region TEXT DEFAULT '',
+  references TEXT DEFAULT '',
+  contact_interne TEXT DEFAULT '',
+  contact_externe TEXT DEFAULT '',
+  archived BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+ALTER TABLE providers ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "public_all" ON providers FOR ALL USING (true) WITH CHECK (true);</div>
+Si la table existe dÃ©jÃ , ajoutez les colonnes manquantes : <div class="sql-block">ALTER TABLE providers ADD COLUMN IF NOT EXISTS archived BOOLEAN DEFAULT FALSE;
+ALTER TABLE providers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT '';</div></li>
+        <li>Dans <strong>Project Settings â†’ API</strong>, copiez l'<strong>URL du projet</strong> et la clÃ© <strong>anon public</strong></li>
+        <li>Dans <code>index.html</code>, remplacez les valeurs <code>SUPABASE_URL</code> et <code>SUPABASE_ANON_KEY</code> en haut du script</li>
+        <li>RedÃ©ployez sur Netlify (drag &amp; drop du dossier)</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-overlay" id="detail-overlay" role="dialog" aria-modal="true">
+    <div class="modal" id="detail-modal">
+      <button class="modal-close" id="detail-close">âœ•</button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- ADD FORM MODAL -->
+  <div class="modal-overlay" id="form-overlay" role="dialog" aria-modal="true">
+    <div class="modal" id="form-modal">
+      <button class="modal-close" id="form-close">âœ•</button>
+      <div id="form-success" class="form-success-banner" style="display:none;">
+        âœ… Prestataire ajoutÃ© avec succÃ¨s !
+      </div>
+      <div class="form-title">Ajouter un prestataire</div>
+      <div class="form-subtitle">Le prestataire sera visible immÃ©diatement pour tous les utilisateurs.</div>
+      <form id="add-form" novalidate>
+        <div class="form-grid">
+          <!-- CatÃ©gorie -->
+          <div class="form-group">
+            <label class="form-label">CatÃ©gorie <span class="required">*</span></label>
+            <select class="form-select" id="f-categorie" required>
+              <option value="">Choisirâ€¦</option>
+              <option>Communication</option>
+              <option>Finance</option>
+              <option>Financement EU</option>
+              <option>HR</option>
+              <option>IT tools</option>
+              <option>Legal</option>
+              <option>Market</option>
+              <option>Regulatory</option>
+              <option>Technologique</option>
+            </select>
+          </div>
+          <!-- Note -->
+          <div class="form-group">
+            <label class="form-label">Note</label>
+            <div class="note-selector" id="note-selector">
+              <div class="note-option A selected" data-val="A">A</div>
+              <div class="note-option B" data-val="B">B</div>
+              <div class="note-option q" data-val="?">?</div>
+            </div>
+            <input type="hidden" id="f-note" value="A" />
+          </div>
+          <!-- RÃ©gion -->
+          <div class="form-group full">
+            <label class="form-label">Province / RÃ©gion</label>
+            <select class="form-select" id="f-region">
+              <option value="">Toute la Belgique</option>
+              <option>Anvers</option>
+              <option>Brabant flamand</option>
+              <option>Brabant wallon</option>
+              <option>Bruxelles</option>
+              <option>Flandre-Occidentale</option>
+              <option>Flandre-Orientale</option>
+              <option>Hainaut</option>
+              <option>LiÃ¨ge</option>
+              <option>Limbourg</option>
+              <option>Luxembourg</option>
+              <option>Namur</option>
+            </select>
+          </div>
+          <!-- Prestataire -->
+          <div class="form-group full">
+            <label class="form-label">Nom du prestataire <span class="required">*</span></label>
+            <input type="text" class="form-input" id="f-prestataire" placeholder="ex. Elev8" required />
+          </div>
+          <!-- Service -->
+          <div class="form-group full">
+            <label class="form-label">Service <span class="required">*</span></label>
+            <input type="text" class="form-input" id="f-service" placeholder="ex. Branding, ComptabilitÃ© (LiÃ¨ge)â€¦" required />
+          </div>
+          <div class="form-divider"></div>
+          <!-- Contact interne -->
+          <div class="form-group">
+            <label class="form-label">Contact interne IGNITY</label>
+            <input type="text" class="form-input" id="f-contact-interne" placeholder="ex. Marko" />
+          </div>
+          <!-- Contact externe -->
+          <div class="form-group">
+            <label class="form-label">Contact externe</label>
+            <input type="text" class="form-input" id="f-contact-externe" placeholder="Nom â€” email â€” tÃ©l" />
+          </div>
+          <!-- RÃ©fÃ©rences -->
+          <div class="form-group full">
+            <label class="form-label">RÃ©fÃ©rences & notes</label>
+            <textarea class="form-textarea" id="f-references" placeholder="ex. IGNITY, rÃ©fÃ©rences clients, remarques qualitÃ©â€¦"></textarea>
+          </div>
+        </div>
+        <div class="form-error-msg" id="form-error"></div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" id="form-cancel">Annuler</button>
+          <button type="submit" class="btn-submit" id="form-submit">ï¼‹ Ajouter le prestataire</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supabase JS SDK (auth + session management) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <script>
+    // ============================================================
+    // SUPABASE CONFIG
+    // Replace these values with your own Supabase project credentials.
+    // See the Configuration section at the bottom of the page.
+    // ============================================================
+    const SUPABASE_URL      = "https://nihhjscuhiqziyvlfmlf.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5paGhqc2N1aGlxeml5dmxmbWxmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNTAxODgsImV4cCI6MjA5MTcyNjE4OH0.VLyemJOvrFmBMIJPGBpdn9jFVVSHoq0lcebtivxqaMA";
+
+    const SUPABASE_CONFIGURED = SUPABASE_URL !== "" && SUPABASE_ANON_KEY !== "";
+
+    // ============================================================
+    // SUPABASE SDK CLIENT (used for auth)
+    // ============================================================
+    const sbClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // Current session access token â€” used in REST headers.
+    // Starts as anon key; upgraded to user token after login.
+    let currentToken = SUPABASE_ANON_KEY;
+
+    // ============================================================
+    // AUTH â€” INIT
+    // ============================================================
+    async function initAuth() {
+      // âš ï¸  AUTH DÃ‰SACTIVÃ‰E â€” Ã  rÃ©activer quand la connexion Microsoft sera prÃªte
+      showApp();
+      loadData();
+      return;
+
+      /* --- AUTH MICROSOFT (dÃ©sactivÃ©e) ---
+      if (!sbClient) {
+        showApp();
+        loadData();
+        return;
+      }
+
+      const { data: { session }, error } = await sbClient.auth.getSession();
+
+      if (session) {
+        onSignedIn(session);
+      } else {
+        showAuthGate();
+      }
+
+      // Listen for future auth state changes (sign-in redirect, sign-out, token refresh)
+      sbClient.auth.onAuthStateChange((event, session) => {
+        if (session) {
+          onSignedIn(session);
+        } else if (event === 'SIGNED_OUT') {
+          onSignedOut();
+        }
+      });
+      --- FIN AUTH MICROSOFT */
+    }
+
+    function onSignedIn(session) {
+      currentToken = session.access_token;
+      const user = session.user;
+
+      // Populate user pill
+      const name = user.user_metadata?.full_name
+        || user.user_metadata?.name
+        || user.email
+        || 'Utilisateur';
+      const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('user-avatar').textContent = initials;
+      document.getElementById('user-name').textContent = name.split(' ')[0]; // first name only
+      document.getElementById('user-pill').style.display = 'flex';
+
+      showApp();
+
+      // Only load data once (avoid double-fetch on token refresh events)
+      if (!window._dataLoaded) {
+        window._dataLoaded = true;
+        loadData();
+      }
+    }
+
+    function onSignedOut() {
+      currentToken = SUPABASE_ANON_KEY;
+      window._dataLoaded = false;
+      document.getElementById('user-pill').style.display = 'none';
+      showAuthGate();
+    }
+
+    function showApp() {
+      document.getElementById('auth-gate').style.display = 'none';
+    }
+
+    function showAuthGate() {
+      document.getElementById('auth-gate').style.display = 'flex';
+    }
+
+    // Sign in with Microsoft (Azure)
+    document.getElementById('btn-signin-ms').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-signin-ms');
+      const errEl = document.getElementById('auth-error');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'â³ Redirectionâ€¦';
+
+      try {
+        const { error } = await sbClient.auth.signInWithOAuth({
+          provider: 'azure',
+          options: {
+            scopes: 'email profile openid',
+            redirectTo: window.location.origin + window.location.pathname,
+          },
+        });
+        if (error) throw error;
+        // Browser will redirect â€” button stays disabled
+      } catch (err) {
+        errEl.textContent = 'Erreur de connexion : ' + (err.message || 'veuillez rÃ©essayer.');
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 21 21" fill="none"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg> Se connecter avec Microsoft`;
+      }
+    });
+
+    // Sign out
+    document.getElementById('btn-signout').addEventListener('click', async () => {
+      if (sbClient) await sbClient.auth.signOut();
+    });
+
+    // ============================================================
+    // FALLBACK DATA â€” displayed immediately if Supabase is not configured
+    // or if the network request fails.
+    // ============================================================
+    const PROVIDERS_DATA = [
+      // COMMUNICATION
+      { categorie: "Communication", service: "Branding", prestataire: "Elev8", note: "A", references: "Xavier Degraux", contact_interne: "Marko", contact_externe: "Carole Haine â€” carole@elev8.be" },
+      { categorie: "Communication", service: "Branding", prestataire: "Pictus Consulting", note: "A", references: "IGNITY", contact_interne: "Marko", contact_externe: "Emilie Colleye â€” emilie.colleye@pictusconsulting.be" },
+      { categorie: "Communication", service: "Graphisme, site web, branding", prestataire: "BBRNN", note: "A", references: "", contact_interne: "Marko", contact_externe: "Nicolas Bebronne" },
+      { categorie: "Communication", service: "Messaging", prestataire: "Thierry Gieseler", note: "A", references: "Wallifornia Music Tech", contact_interne: "Marko", contact_externe: "thierry@thierrygieseler.com" },
+      { categorie: "Communication", service: "Presse", prestataire: "Gosselin & De Walque", note: "A", references: "IGNITY", contact_interne: "Marko", contact_externe: "Florence Neirinckx" },
+      { categorie: "Communication", service: "RÃ©seaux sociaux", prestataire: "Xavier Degraux", note: "A", references: "WE", contact_interne: "Marko", contact_externe: "xavier@degraux.be" },
+      { categorie: "Communication", service: "RÃ©seaux sociaux", prestataire: "La Super Growth Boite", note: "A", references: "", contact_interne: "Marko", contact_externe: "Fabian Delhaxhe â€” fabian@lasupergrowthboite.com" },
+      { categorie: "Communication", service: "Site web", prestataire: "Unblur Studio", note: "B", references: "IGNITY (David pas convaincu)", contact_interne: "Marko", contact_externe: "Jeremy Bellemans â€” jeremy@unblur.studio â€” +32 496 82 61 55" },
+      { categorie: "Communication", service: "VidÃ©os, rÃ©seaux sociaux", prestataire: "Coco Bolo", note: "A", references: "IGNITY", contact_interne: "Marko", contact_externe: "Alixe Vuylsteke â€” alixe@coco-bolo.com" },
+      { categorie: "Communication", service: "StratÃ©gie com et exÃ©cution", prestataire: "Advertype", note: "A", references: "", contact_interne: "Igor", contact_externe: "Florence Luycx" },
+      // FINANCE
+      { categorie: "Finance", service: "Assurances", prestataire: "Jorssen & AssociÃ©s", note: "A", references: "", contact_interne: "", contact_externe: "David Jorssen â€” david@jorssen-associes.be â€” +32 495 21 43 42" },
+      { categorie: "Finance", service: "Assurances", prestataire: "Allia", note: "A", references: "Couvertures complexes et internationales", contact_interne: "David", contact_externe: "Yves Bril â€” Yves.Bril@allia.be â€” +32 476 45 08 45" },
+      { categorie: "Finance", service: "Assurances", prestataire: "Yves Pechard", note: "A", references: "TrÃ¨s bon gÃ©nÃ©raliste pour l'entreprise", contact_interne: "David", contact_externe: "" },
+      { categorie: "Finance", service: "Banque", prestataire: "BNP Paribas Fortis Beaufays", note: "A", references: "Henrik Pizzio", contact_interne: "Fabrizio", contact_externe: "SÃ©bastien FranÃ§ois â€” sebastien.francois@bnpparibasfortis.com â€” +32 473 12 81 63" },
+      { categorie: "Finance", service: "Banque (LiÃ¨ge)", prestataire: "Belfius LiÃ¨ge CitÃ© Ardente", note: "A", references: "", contact_interne: "David", contact_externe: "SÃ©bastien Jacques â€” sebastien.jacques@mandat.belfius.be â€” +32 473 83 34 17" },
+      { categorie: "Finance", service: "Banque (LiÃ¨ge)", prestataire: "BNP Paribas Fortis LiÃ¨ge", note: "A", references: "", contact_interne: "David", contact_externe: "Catherine Jason â€” catherine.jason@bnpparibasfortis.com â€” +32 478 88 55 73" },
+      { categorie: "Finance", service: "ComptabilitÃ© (Bruxelles)", prestataire: "Beyond Counsel and Strategy", note: "A", references: "Phileole", contact_interne: "Vincent", contact_externe: "Kilian de Meur â€” bcs.srl@outlook.com â€” +32 485 02 26 54" },
+      { categorie: "Finance", service: "ComptabilitÃ© (Chimay, MSG)", prestataire: "Hop Business", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Deborah Lepage â€” deborah@hop.business â€” +32 477 65 29 66" },
+      { categorie: "Finance", service: "ComptabilitÃ© (LiÃ¨ge)", prestataire: "Financial Way", note: "A", references: "Livedrop", contact_interne: "Fabrizio", contact_externe: "Christophe Mathieu â€” cmathieu@financialway.be â€” +32 476 73 33 07" },
+      { categorie: "Finance", service: "ComptabilitÃ© (LiÃ¨ge)", prestataire: "Verdin et AssociÃ©s", note: "A", references: "", contact_interne: "David", contact_externe: "" },
+      { categorie: "Finance", service: "ComptabilitÃ© (LiÃ¨ge)", prestataire: "Jacques et AssociÃ©s", note: "A", references: "", contact_interne: "David, Pascal", contact_externe: "https://www.jacques-associes.be" },
+      { categorie: "Finance", service: "ComptabilitÃ© (LLN)", prestataire: "Argafin/Argaccount", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Arnaud Navez â€” arn@argafin.com â€” +32 474 984 611" },
+      { categorie: "Finance", service: "Expert Comptable", prestataire: "MY Experts", note: "A", references: "", contact_interne: "Fabrizio", contact_externe: "Maxime Lamesch â€” +32 496 31 88 44" },
+      { categorie: "Finance", service: "Gestion, valorisation, transmission", prestataire: "Gallys", note: "A", references: "", contact_interne: "Pascal", contact_externe: "Laurent Dasnois â€” laurent.dasnois@gallys.be" },
+      { categorie: "Finance", service: "Plan financier", prestataire: "Argafin/Argaccount", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Arnaud Navez â€” arn@argafin.com â€” +32 474 984 611" },
+      { categorie: "Finance", service: "RÃ©viseur (LiÃ¨ge)", prestataire: "BDO", note: "A", references: "", contact_interne: "David", contact_externe: "https://www.bdo.be/fr-be/bureaux/battice" },
+      { categorie: "Finance", service: "RÃ©viseur (LiÃ¨ge)", prestataire: "3R, Leboutte & Co", note: "A", references: "", contact_interne: "Fabrizio", contact_externe: "s.rahier@3rco.be â€” +32 478 54 74 19" },
+      // FINANCEMENT EU
+      { categorie: "Financement EU", service: "EIC principalement", prestataire: "LIRA", note: "A", references: "", contact_interne: "AngÃ©lique", contact_externe: "Emmanuelle Angione" },
+      { categorie: "Financement EU", service: "EIC principalement", prestataire: "ZAZ Ventures", note: "A", references: "CM4Cure", contact_interne: "AngÃ©lique", contact_externe: "Susana Oliveira â€” susana.oliveira@zazventures.com" },
+      { categorie: "Financement EU", service: "EIC principalement", prestataire: "Inspiralia", note: "A", references: "", contact_interne: "David", contact_externe: "inspiralia.com" },
+      { categorie: "Financement EU", service: "Horizon, EIC, Interreg", prestataire: "Moore", note: "A", references: "Pulso, ExeVir", contact_interne: "AngÃ©lique", contact_externe: "Kelly-Jane" },
+      { categorie: "Financement EU", service: "Interreg", prestataire: "ItineraConsult", note: "B", references: "CNP Saint Martin", contact_interne: "AngÃ©lique", contact_externe: "ManoÃ«lle Joos â€” manoelle@itineraconsult.be â€” +32 477 44 34 39" },
+      // HR
+      { categorie: "HR", service: "Animation d'Ã©quipe", prestataire: "Convidencia", note: "A", references: "StarTech", contact_interne: "Estelle", contact_externe: "Michel Duchateau â€” +32 491 50 70 90" },
+      { categorie: "HR", service: "Animation d'Ã©quipe (agilitÃ©)", prestataire: "Pyxis", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Norman Deschauwer â€” +32 488 04 96 27" },
+      { categorie: "HR", service: "Animation d'Ã©quipe (gestion de projet)", prestataire: "Erudis", note: "A", references: "Botronics", contact_interne: "Estelle", contact_externe: "Didier Degreef â€” +32 473 33 51 06" },
+      { categorie: "HR", service: "Animation d'Ã©quipe (valeurs)", prestataire: "ID Solution", note: "A", references: "IGNITY", contact_interne: "Estelle", contact_externe: "Eric Lardinois & Aline" },
+      { categorie: "HR", service: "Payroll", prestataire: "GORH", note: "A", references: "Retours indirects positifs", contact_interne: "Estelle", contact_externe: "Amaury Hausman" },
+      { categorie: "HR", service: "Payroll", prestataire: "DynamikHR", note: "A", references: "Phileole", contact_interne: "Estelle", contact_externe: "BÃ©rangÃ¨re Bernard â€” berangere.bernard@dynamik.be" },
+      { categorie: "HR", service: "Payroll", prestataire: "Securex", note: "B", references: "Meilleur pour +15 FTE", contact_interne: "Estelle", contact_externe: "BÃ©rangÃ¨re Bernard â€” +32 10 77 00 78" },
+      { categorie: "HR", service: "Payroll et conseil R&D", prestataire: "Co-RH", note: "A", references: "Biocsol, Subalta, Atomnia", contact_interne: "Estelle", contact_externe: "Valerie Coddens â€” +32 498 16 87 50" },
+      { categorie: "HR", service: "RÃ©compenses employÃ©s (warrants, ESOP)", prestataire: "Attentia", note: "A", references: "ExeVir", contact_interne: "Estelle", contact_externe: "Adil Ed-Denguir" },
+      { categorie: "HR", service: "RÃ©compenses employÃ©s (plan cafÃ©taria)", prestataire: "Payflip", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Jeroen Vlaminck â€” jeroen@payflip.be â€” +32 483 37 65 86" },
+      { categorie: "HR", service: "RÃ©compenses employÃ©s (warrants, ESOP)", prestataire: "BlueTrees", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Arnaud Bruyninckx â€” arnaud.bruyninckx@bluetrees.be â€” +32 496 10 52 94" },
+      { categorie: "HR", service: "Recrutement profils PhD, ingÃ©nieurs", prestataire: "Adoc T", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Laurence Theunis â€” +32 471 02 62 23" },
+      { categorie: "HR", service: "Recrutement profils tech, CXO", prestataire: "PlusOne", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Sophie Gravy â€” +32 496 38 96 32" },
+      { categorie: "HR", service: "Recrutement tout profil", prestataire: "Adequatio", note: "A", references: "", contact_interne: "Estelle", contact_externe: "Audrey Remacle â€” +32 476 98 20 63" },
+      // IT TOOLS
+      { categorie: "IT tools", service: "CRM", prestataire: "Folk", note: "A", references: "Pulse Foundation", contact_interne: "Marko", contact_externe: "julie@folk-email.com" },
+      { categorie: "IT tools", service: "CRM, gestion clients", prestataire: "Hubspot", note: "A", references: "Coperlink Premium", contact_interne: "Laurent", contact_externe: "Stefany LudeÃ±a â€” sludena@hubspot.com" },
+      { categorie: "IT tools", service: "ERP", prestataire: "Odoo", note: "A", references: "", contact_interne: "Jean-Marc", contact_externe: "CÃ©dric Heylen â€” cedric.heylen@odoo.com" },
+      { categorie: "IT tools", service: "ERP", prestataire: "SAP", note: "B", references: "", contact_interne: "Jean-Marc", contact_externe: "FranÃ§ois Delmotte â€” francois.delmotte01@sap.com" },
+      { categorie: "IT tools", service: "ERP", prestataire: "Oracle", note: "B", references: "", contact_interne: "Jean-Marc", contact_externe: "Kanika Sambaur â€” kanika.sambaur@oracle.com" },
+      { categorie: "IT tools", service: "Gestion financiÃ¨re", prestataire: "Billit", note: "A", references: "", contact_interne: "Jean-Marc", contact_externe: "Tom Van Gaever â€” tom@billit.eu" },
+      { categorie: "IT tools", service: "Gestion financiÃ¨re", prestataire: "Accountable", note: "A", references: "", contact_interne: "Jean-Marc", contact_externe: "Alexis Eggermont â€” alexis@accountable.eu" },
+      // LEGAL
+      { categorie: "Legal", service: "Droit des sociÃ©tÃ©s et commercial", prestataire: "Deloitte Legal", note: "A", references: "Kando", contact_interne: "Robert", contact_externe: "Alexandre Pasdermadjian â€” alpasdermadjian@deloitte.com" },
+      { categorie: "Legal", service: "Droit commercial (contrats)", prestataire: "Matray", note: "A", references: "", contact_interne: "Pascal", contact_externe: "Thibaut Matray â€” thibaut.matray@matray.be" },
+      { categorie: "Legal", service: "Droit commercial (deals), PI", prestataire: "Janson", note: "A", references: "IGNITY", contact_interne: "Pascal", contact_externe: "Mireille Buydens" },
+      { categorie: "Legal", service: "Droit commercial (deals)", prestataire: "Acteo", note: "A", references: "", contact_interne: "David", contact_externe: "Thameur Ellouze â€” thameur.ellouze@acteo.be" },
+      { categorie: "Legal", service: "Droit d'auteur", prestataire: "Lexena", note: "A", references: "", contact_interne: "Laurent", contact_externe: "Jennifer Santos â€” j.santos@lexena.eu â€” +32 2 486 09 07" },
+      { categorie: "Legal", service: "Droit des sociÃ©tÃ©s", prestataire: "Mosal", note: "A", references: "Premium", contact_interne: "Pascal", contact_externe: "Roman Aydogdu" },
+      { categorie: "Legal", service: "Droit des sociÃ©tÃ©s", prestataire: "Avroy", note: "A", references: "VentureLab", contact_interne: "Pascal", contact_externe: "Florian Ernotte â€” florian@avroy.be â€” +32 4 295 53 35" },
+      { categorie: "Legal", service: "Droit des sociÃ©tÃ©s", prestataire: "Defenso", note: "A", references: "VentureLab", contact_interne: "Igor", contact_externe: "Samuel van Durme" },
+      { categorie: "Legal", service: "Droit des sociÃ©tÃ©s", prestataire: "e2law", note: "A", references: "inMersiv", contact_interne: "Robert", contact_externe: "Quentin de Bournonville â€” qdebournonville@e2.law" },
+      { categorie: "Legal", service: "Faillites", prestataire: "Lexlitis", note: "A", references: "Didier Reynders", contact_interne: "Igor", contact_externe: "AndrÃ© Renette" },
+      { categorie: "Legal", service: "Droit social", prestataire: "Yunity", note: "A", references: "IGNITY", contact_interne: "Pascal", contact_externe: "Alexandre Mignon â€” alexandre.mignon@younity.be â€” +32 2 880 77 89" },
+      { categorie: "Legal", service: "Droit social", prestataire: "Matray", note: "A", references: "IGNITY", contact_interne: "Pascal", contact_externe: "Thibaut Matray â€” thibaut.matray@matray.be" },
+      { categorie: "Legal", service: "Droit social", prestataire: "Unusuyan", note: "A", references: "Prix start-up acceptables (200â‚¬/h)", contact_interne: "Estelle", contact_externe: "Davit Unusuyan â€” +32 486 30 97 27" },
+      { categorie: "Legal", service: "Notaire", prestataire: "NÃ©onotaires", note: "A", references: "", contact_interne: "Pascal", contact_externe: "jeanmichel.gauthy@belnot.be" },
+      { categorie: "Legal", service: "Notaire", prestataire: "Ryelandt", note: "A", references: "", contact_interne: "Igor", contact_externe: "sonia.ryelandt@belnot.be" },
+      { categorie: "Legal", service: "PropriÃ©tÃ© intellectuelle", prestataire: "Calysta", note: "B", references: "Aquilon, APO-GEE (prix moins transparent)", contact_interne: "Fabrizio/David", contact_externe: "Ludivine Coulon â€” ludivine.coulon@calysta.eu" },
+      { categorie: "Legal", service: "PropriÃ©tÃ© intellectuelle", prestataire: "Icosa", note: "A", references: "Aquilon (respect dÃ©lais, prix transparents, rÃ©seau international)", contact_interne: "Fabrizio/David", contact_externe: "Caroline de Mareuil-Villette â€” cdm@icosa.fr" },
+      { categorie: "Legal", service: "PropriÃ©tÃ© intellectuelle", prestataire: "Pecher & Partners", note: "B", references: "Prix compÃ©titifs start-ups", contact_interne: "Fabrizio/David", contact_externe: "Thierry Debled â€” thierry.debled@pecherandpartners.be" },
+      { categorie: "Legal", service: "PropriÃ©tÃ© intellectuelle", prestataire: "De Clercq & Partners", note: "A", references: "Premium", contact_interne: "Fabrizio", contact_externe: "Lisbeth" },
+      { categorie: "Legal", service: "M&A, levÃ©e de fonds", prestataire: "Beyond Law Firm", note: "?", references: "AgriCells, Kazidomi", contact_interne: "Marko", contact_externe: "Thomas Daenen â€” tda@beyond-lawfirm.com â€” +32 472 561 444" },
+      { categorie: "Legal", service: "M&A, levÃ©e de fonds", prestataire: "Acteo", note: "A", references: "", contact_interne: "David", contact_externe: "Jean-Luc Wuidard â€” jean-luc.wuidard@acteo.be â€” +32 477 466 145" },
+      { categorie: "Legal", service: "M&A, levÃ©e de fonds", prestataire: "Deloitte", note: "A", references: "Kando", contact_interne: "Robert", contact_externe: "Alexandre Pasdermadjian â€” alpasdermadjian@deloitte.com" },
+      // MARKET
+      { categorie: "Market", service: "Consulting, Formations ventes", prestataire: "HIKE UP", note: "B", references: "CRL Booster", contact_interne: "Laurent", contact_externe: "s.archambeau@hike-up.be" },
+      { categorie: "Market", service: "Consulting, Formations ventes", prestataire: "Xavierdegraux", note: "A", references: "CRL Booster, APO-GEE", contact_interne: "Laurent", contact_externe: "xavier@degraux.be" },
+      { categorie: "Market", service: "Consulting, Formations ventes", prestataire: "Oxymore", note: "A", references: "TrÃ¨s bons retours variÃ©s", contact_interne: "Laurent", contact_externe: "xavier.teichmann@oxymorecompany.com" },
+      { categorie: "Market", service: "Consulting, Formations ventes, audit", prestataire: "MindYour Business", note: "A", references: "CRL Booster", contact_interne: "Laurent", contact_externe: "david@keepgrowing.fr" },
+      { categorie: "Market", service: "Consulting, Formations ventes", prestataire: "Wave4Growth", note: "A", references: "Nomics, Radiomics, Dermatoo + CRL Booster", contact_interne: "David", contact_externe: "Yves Blandiaux â€” yves@wave4growth.com â€” +32 478 681 122" },
+      { categorie: "Market", service: "Etudes de marchÃ©", prestataire: "EKLO", note: "A", references: "Processus de sÃ©lection IGNITY", contact_interne: "Pascal", contact_externe: "Xavier Mouvet" },
+      { categorie: "Market", service: "Etudes de marchÃ© (life sciences, dÃ©fense)", prestataire: "Alcimed", note: "A", references: "IGNITY", contact_interne: "Pascal", contact_externe: "Diane Deville â€” Diane.DEVILLE@alcimed.com" },
+      { categorie: "Market", service: "Etudes de marchÃ©, BD international", prestataire: "Beyon Consulting", note: "A", references: "Cylix, Exo Biologics, Xpress", contact_interne: "David", contact_externe: "Muriel Ancion â€” +32 478 95 05 06" },
+      { categorie: "Market", service: "Etudes de marchÃ© quantitatives", prestataire: "IntoTheMinds", note: "A", references: "IGNITY", contact_interne: "Pascal", contact_externe: "Pierre-Nicolas Schwab â€” pn@intotheminds.com" },
+      { categorie: "Market", service: "Formations ventes", prestataire: "Pyrus", note: "A", references: "CRL Booster", contact_interne: "Laurent", contact_externe: "info@pyrus-training.be" },
+      { categorie: "Market", service: "Formations ventes, Copywriting", prestataire: "Guilbert", note: "A", references: "CRL Booster", contact_interne: "Laurent", contact_externe: "pierre.guilbert@patios.be" },
+      { categorie: "Market", service: "Go2market Life sciences", prestataire: "Sales Attitude", note: "A", references: "Abscint, Radiomics, Fertiga", contact_interne: "AngÃ©lique", contact_externe: "ClÃ©mence Denis Beslin" },
+      // REGULATORY
+      { categorie: "Regulatory", service: "Certifications ISO", prestataire: "Qsquare", note: "A", references: "", contact_interne: "Laurent", contact_externe: "FrÃ©dÃ©ric Wilkem" },
+      { categorie: "Regulatory", service: "Certifications ISO", prestataire: "Approach", note: "A", references: "", contact_interne: "Laurent", contact_externe: "Laurent Deheyer" },
+      { categorie: "Regulatory", service: "Consultant qualitÃ©", prestataire: "Act & Go Quality", note: "A", references: "IGNITY", contact_interne: "Fabrizio", contact_externe: "Barbara Campo" },
+      { categorie: "Regulatory", service: "MDR", prestataire: "Covartim", note: "B", references: "QualitÃ© variable (privilÃ©gier seniors)", contact_interne: "Fabrizio", contact_externe: "Kyun Thibaut â€” kthibaut@covartim.com" },
+      { categorie: "Regulatory", service: "MDR", prestataire: "Qserve", note: "A", references: "Premium", contact_interne: "Fabrizio", contact_externe: "Bernard" },
+      { categorie: "Regulatory", service: "MDR - SaaS as MD", prestataire: "Sparta Care", note: "A", references: "", contact_interne: "Fabrizio", contact_externe: "Elisa Negra" },
+      { categorie: "Regulatory", service: "MDR Consultance", prestataire: "Qualix Belgium", note: "A", references: "", contact_interne: "Fabrizio", contact_externe: "Ruth Beckers â€” ruth.beckers@qualix.be" },
+      { categorie: "Regulatory", service: "QualitÃ©, certifications ISO", prestataire: "Elea Conseil", note: "A", references: "TRL Booster ISO. 9001-14001-45001-27001 RGPD", contact_interne: "Laurent", contact_externe: "Florence Lacrosse â€” florence.lacrosse@eleaconseil.eu â€” +32 477 77 42 42" },
+      // TECHNOLOGIQUE
+      { categorie: "Technologique", service: "Design et Ã©lectronique (TRL4-9)", prestataire: "Dekimo", note: "?", references: "Veoware, Dalemans, Sailsense, NCS", contact_interne: "Vincent", contact_externe: "Didier Miller â€” +32 471 52 34 10" },
+      { categorie: "Technologique", service: "Design et Ã©lectronique, mÃ©canique (TRL4-7)", prestataire: "Quimesis", note: "B", references: "Bon retours, suivi strict nÃ©cessaire", contact_interne: "Vincent", contact_externe: "Cedric Eloy â€” cedric@quimesis.be" },
+      { categorie: "Technologique", service: "Design et mÃ©canique (TRL1-7)", prestataire: "Futurewave", note: "B", references: "Bon retours, suivi strict nÃ©cessaire", contact_interne: "Vincent", contact_externe: "CÃ©dric De Bellefroid â€” cedric@futurewave.design" },
+      { categorie: "Technologique", service: "Electronique (TRL3-6)", prestataire: "Multitel", note: "B", references: "", contact_interne: "Robert", contact_externe: "Anne-Sophie Bridoux â€” bridoux@multitel.be" },
+      { categorie: "Technologique", service: "Electronique (TRL4-9)", prestataire: "ATLR Engineering", note: "B", references: "", contact_interne: "Robert", contact_externe: "Maxime Pepi â€” mpepi@atlr-engineering.com" },
+      { categorie: "Technologique", service: "Electronique (TRL4-9)", prestataire: "Altaneos", note: "A", references: "", contact_interne: "Robert, David", contact_externe: "Christophe Niclaes â€” cniclaes@altaneos.com" },
+      { categorie: "Technologique", service: "Electronique (TRL7-9)", prestataire: "Thelis", note: "A", references: "", contact_interne: "Robert", contact_externe: "Frederic Peters" },
+      { categorie: "Technologique", service: "IA (document processing)", prestataire: "Skwiz", note: "A", references: "", contact_interne: "Robert", contact_externe: "Kevin FranÃ§oisse â€” kevin@skwiz.ai" },
+      { categorie: "Technologique", service: "IA (LLM)", prestataire: "Sagacify", note: "A", references: "", contact_interne: "Robert", contact_externe: "Arnaud De Decker â€” arnaud@sagacify.com" },
+      { categorie: "Technologique", service: "IA (machine learning, LLM)", prestataire: "B12 Consulting", note: "A", references: "", contact_interne: "Robert", contact_externe: "Caroline Vandenplas â€” caroline.vandenplas@b12-consulting.com" },
+      { categorie: "Technologique", service: "IA/IT (gÃ©nÃ©raliste)", prestataire: "Euranova", note: "A", references: "Admin IGNITY", contact_interne: "Robert", contact_externe: "Eric Delacroix" },
+      { categorie: "Technologique", service: "IT (TRL3-6)", prestataire: "CETIC", note: "B", references: "", contact_interne: "Robert", contact_externe: "Damien Hubaux â€” damien.hubaux@cetic.be" },
+      { categorie: "Technologique", service: "Laboratoires de tests (Climatique)", prestataire: "Eliosys", note: "A", references: "IGNITY Lien", contact_interne: "Vincent", contact_externe: "Julien Thiry" },
+      { categorie: "Technologique", service: "MÃ©catronique (TRL4-9)", prestataire: "Cilyx", note: "A", references: "", contact_interne: "Robert", contact_externe: "Gregory Reischinlg" },
+      { categorie: "Technologique", service: "Microfabrication (TRL3-6)", prestataire: "Sirris", note: "B", references: "", contact_interne: "Robert", contact_externe: "Olivier Gramaccia â€” olivier.gramaccia@sirris.be" },
+      { categorie: "Technologique", service: "OptomÃ©canique (TRL3-9)", prestataire: "Lambda X", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Olivier Dupont" },
+      { categorie: "Technologique", service: "Production mÃ©canique (TRL1-7)", prestataire: "Corematic Europe", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Quentin Rafray" },
+      { categorie: "Technologique", service: "Production mÃ©canique (TRL6-9)", prestataire: "De Simone", note: "A", references: "", contact_interne: "Vincent", contact_externe: "Frederic Sente" },
+      { categorie: "Technologique", service: "Design et Ã©lectronique, mÃ©canique (TRL3-7)", prestataire: "Alteris Technologies", note: "A", references: "", contact_interne: "Robert", contact_externe: "Hugues Libotte" },
+    ];
+
+    // ============================================================
+    // CATEGORY COLORS
+    // ============================================================
+    const CAT_COLORS = {
+      "Communication":  { bg: "rgba(123,97,255,0.18)",  color: "#B8A9FF", border: "rgba(123,97,255,0.35)" },
+      "Finance":        { bg: "rgba(0,184,162,0.18)",   color: "#5DD6CC", border: "rgba(0,184,162,0.35)" },
+      "Financement EU": { bg: "rgba(245,166,35,0.18)",  color: "#F5C96B", border: "rgba(245,166,35,0.35)" },
+      "HR":             { bg: "rgba(233,30,140,0.18)",  color: "#F780C3", border: "rgba(233,30,140,0.35)" },
+      "IT tools":       { bg: "rgba(0,170,255,0.18)",   color: "#70CFFF", border: "rgba(0,170,255,0.35)" },
+      "Legal":          { bg: "rgba(255,107,53,0.18)",  color: "#FF9E7A", border: "rgba(255,107,53,0.35)" },
+      "Market":         { bg: "rgba(76,175,80,0.18)",   color: "#88D98C", border: "rgba(76,175,80,0.35)" },
+      "Regulatory":     { bg: "rgba(156,39,176,0.18)",  color: "#D06EE8", border: "rgba(156,39,176,0.35)" },
+      "Technologique":  { bg: "rgba(33,150,243,0.18)",  color: "#80C8F8", border: "rgba(33,150,243,0.35)" },
+    };
+
+    function getCatStyle(cat) {
+      const c = CAT_COLORS[cat] || { bg:"rgba(255,255,255,0.1)", color:"rgba(255,255,255,0.7)", border:"rgba(255,255,255,0.2)" };
+      return `background:${c.bg};color:${c.color};border:1px solid ${c.border};`;
+    }
+
+    // ============================================================
+    // SUPABASE REST HELPERS
+    // ============================================================
+    function sbHeaders() {
+      return {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + currentToken,   // user JWT after login, anon key otherwise
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation',
+      };
+    }
+
+    async function sbFetchAll() {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/providers?select=*&order=created_at.asc`,
+        { headers: sbHeaders() }
+      );
+      if (!res.ok) throw new Error(`Supabase fetch error ${res.status}`);
+      return res.json();
+    }
+
+    async function sbInsert(row) {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/providers`,
+        { method: 'POST', headers: sbHeaders(), body: JSON.stringify(row) }
+      );
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(err);
+      }
+      return res.json();
+    }
+
+    async function sbSetArchived(id, archived) {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/providers?id=eq.${id}`,
+        { method: 'PATCH', headers: sbHeaders(), body: JSON.stringify({ archived }) }
+      );
+      if (!res.ok) throw new Error(`Supabase archive error ${res.status}`);
+    }
+
+    // ============================================================
+    // ARCHIVE â€” localStorage helpers
+    // ============================================================
+    const LS_ARCHIVE_KEY = 'ignity_archived_ids';
+
+    function loadArchivedFromLS() {
+      try { return new Set(JSON.parse(localStorage.getItem(LS_ARCHIVE_KEY) || '[]')); }
+      catch { return new Set(); }
+    }
+
+    function saveArchivedToLS(set) {
+      localStorage.setItem(LS_ARCHIVE_KEY, JSON.stringify([...set]));
+    }
+
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function extractEmail(text) {
+      const m = (text||'').match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/);
+      return m ? m[0] : null;
+    }
+
+    function linkifyContact(text) {
+      if (!text) return '';
+      return escapeHTML(text)
+        .replace(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g, m => `<a href="mailto:${m}">${m}</a>`)
+        .replace(/(https?:\/\/[^\s<]+)/g, m => `<a href="${m}" target="_blank" rel="noopener">${m}</a>`);
+    }
+
+    function contactFirstLine(text, maxLen = 58) {
+      if (!text) return '';
+      const first = text.split('\n').map(l => l.trim()).find(l => l) || '';
+      return first.length > maxLen ? first.slice(0, maxLen) + 'â€¦' : first;
+    }
+
+    // ============================================================
+    // STATE
+    // ============================================================
+    let allProviders = [];
+    let activeCategories = new Set();
+    let activeNotes = new Set();
+    let searchQuery = '';
+    let archivedIds = loadArchivedFromLS();
+    let showArchived = false;
+    let activeRegion = null;  // province name string or null
+
+    // ============================================================
+    // INIT WITH DATA
+    // ============================================================
+    function initWithData(providers, source) {
+      allProviders = providers;
+
+      // Sync archived state from Supabase rows (column archived = true)
+      if (source === 'supabase') {
+        const sbArchived = new Set(
+          providers.filter(p => p.archived === true).map(p => p.id)
+        );
+        // Merge with localStorage (covers local-only / offline edits)
+        const lsArchived = loadArchivedFromLS();
+        archivedIds = new Set([...sbArchived, ...lsArchived]);
+      } else {
+        archivedIds = loadArchivedFromLS();
+      }
+
+      const badge = document.getElementById('data-badge');
+      if (source === 'supabase') {
+        badge.className = 'live'; badge.textContent = 'â— Base de donnÃ©es live';
+      } else if (source === 'fallback') {
+        badge.className = 'fallback'; badge.textContent = 'âš  DonnÃ©es locales';
+      }
+
+      updateCounters();
+      buildCatFilters(providers);
+      renderCards();
+      refreshMapHighlights();
+    }
+
+    function getProviderId(p) {
+      // Numeric id from Supabase, or fallback to prestataire name for local data
+      return p.id != null ? p.id : p.prestataire;
+    }
+
+    function updateCounters() {
+      const active = allProviders.filter(p => !archivedIds.has(getProviderId(p))).length;
+      document.getElementById('total-count').textContent = active;
+      document.getElementById('archive-count').textContent = archivedIds.size;
+    }
+
+    // ============================================================
+    // CATEGORY FILTERS
+    // ============================================================
+    function buildCatFilters(providers) {
+      const cats = [...new Set(providers.map(p => p.categorie).filter(Boolean))].sort();
+      const container = document.getElementById('cat-filters');
+      container.innerHTML = '';
+      cats.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-pill';
+        btn.textContent = cat;
+        btn.dataset.cat = cat;
+        const c = CAT_COLORS[cat];
+        btn.addEventListener('click', () => toggleCategory(cat, btn, c || null));
+        container.appendChild(btn);
+      });
+    }
+
+    function toggleCategory(cat, btn, c) {
+      if (activeCategories.has(cat)) {
+        activeCategories.delete(cat);
+        btn.classList.remove('active');
+        btn.style.cssText = '';
+      } else {
+        activeCategories.add(cat);
+        btn.classList.add('active');
+        if (c) { btn.style.background = c.bg; btn.style.color = c.color; btn.style.borderColor = c.color; }
+      }
+      renderCards();
+    }
+
+    // Note pills
+    document.querySelectorAll('.note-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const note = btn.dataset.note;
+        if (activeNotes.has(note)) { activeNotes.delete(note); btn.classList.remove('active'); }
+        else { activeNotes.add(note); btn.classList.add('active'); }
+        renderCards();
+      });
+    });
+
+    // Search
+    document.getElementById('search-input').addEventListener('input', e => {
+      searchQuery = e.target.value.toLowerCase();
+      renderCards();
+    });
+
+    // Reset
+    function resetFilters() {
+      activeCategories.clear(); activeNotes.clear(); searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.querySelectorAll('.cat-pill').forEach(b => { b.classList.remove('active'); b.style.cssText = ''; });
+      document.querySelectorAll('.note-pill').forEach(b => b.classList.remove('active'));
+      renderCards();
+    }
+    document.getElementById('reset-btn').addEventListener('click', resetFilters);
+
+    // ============================================================
+    // FILTER & RENDER
+    // ============================================================
+    function getFiltered() {
+      return allProviders.filter(p => {
+        // Archive gate: only show rows matching current view mode
+        const isArchived = archivedIds.has(getProviderId(p));
+        if (showArchived !== isArchived) return false;
+
+        if (activeRegion) {
+          // Show provider if region matches OR if provider has no region set (national)
+          if (p.region && p.region !== activeRegion) return false;
+        }
+        if (activeCategories.size > 0 && !activeCategories.has(p.categorie)) return false;
+        if (activeNotes.size > 0 && !activeNotes.has(p.note)) return false;
+        if (searchQuery) {
+          const h = [p.prestataire, p.service, p.categorie, p.references, p.contact_interne, p.contact_externe].join(' ').toLowerCase();
+          if (!h.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCards() {
+      const filtered = getFiltered();
+      const grid = document.getElementById('providers-grid');
+      grid.innerHTML = '';
+
+      const noun = showArchived ? 'archivÃ©' : 'trouvÃ©';
+      document.getElementById('results-count').innerHTML =
+        `<strong>${filtered.length}</strong> prestataire${filtered.length !== 1 ? 's' : ''} ${noun}${filtered.length !== 1 && !showArchived ? 's' : ''}`;
+
+      if (filtered.length === 0) {
+        const el = document.createElement('div');
+        el.className = 'empty-state';
+        if (showArchived) {
+          el.innerHTML = `<div class="empty-icon">ðŸ“¦</div><h3>Aucune archive</h3><p>Vous n'avez archivÃ© aucun prestataire pour l'instant.</p>`;
+        } else {
+          el.innerHTML = `<div class="empty-icon">ðŸ”Ž</div><h3>Aucun rÃ©sultat</h3><p>Aucun prestataire ne correspond Ã  vos critÃ¨res.</p><button class="empty-reset-btn" onclick="resetFilters()">RÃ©initialiser</button>`;
+        }
+        grid.appendChild(el);
+        return;
+      }
+
+      filtered.forEach((p, i) => {
+        const card = document.createElement('div');
+        card.className = showArchived ? 'card is-archived' : 'card';
+        card.style.animationDelay = `${Math.min(i * 25, 400)}ms`;
+        card.innerHTML = buildCardHTML(p);
+        card.addEventListener('click', () => openDetailModal(p));
+        grid.appendChild(card);
+      });
+    }
+
+    function buildCardHTML(p) {
+      const noteKey = p.note === '?' ? 'q' : (p.note || '');
+      const noteLabel = p.note || '?';
+      let rows = '';
+      if (p.contact_interne) rows += `<div class="card-row"><span class="card-row-icon">ðŸ‘¤</span><span>${escapeHTML(p.contact_interne)}</span></div>`;
+      if (p.contact_externe) rows += `<div class="card-row"><span class="card-row-icon">ðŸ“¬</span><span>${linkifyContact(contactFirstLine(p.contact_externe))}</span></div>`;
+      const refs = p.references ? `<div class="card-refs"><span>â˜…</span><span>${escapeHTML(p.references)}</span></div>` : '';
+      const archivedTag = showArchived ? `<span class="archived-tag">ArchivÃ©</span>` : '';
+      return `
+        <div class="card-header">
+          <div class="card-name">${escapeHTML(p.prestataire)}</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${archivedTag}<span class="note-badge ${noteKey}">${noteLabel}</span></div>
+        </div>
+        <div class="card-meta">
+          <span class="cat-badge" style="${getCatStyle(p.categorie)}">${escapeHTML(p.categorie)}</span>
+          ${p.region ? `<span class="region-badge">ðŸ“ ${escapeHTML(p.region)}</span>` : ''}
+          <span class="card-service">${escapeHTML(p.service)}</span>
+        </div>
+        <div class="card-details">${rows}${refs}</div>`;
+    }
+
+    // ============================================================
+    // DETAIL MODAL
+    // ============================================================
+    function openDetailModal(p) {
+      const noteKey = p.note === '?' ? 'q' : (p.note || '');
+      const email = extractEmail(p.contact_externe || '');
+      let sections = `<div class="modal-section"><div class="modal-section-label">Service</div><div class="modal-section-value">${escapeHTML(p.service)}</div></div>`;
+      if (p.region) sections = `<div class="modal-section"><div class="modal-section-label">Province / RÃ©gion</div><div class="modal-section-value">ðŸ“ ${escapeHTML(p.region)}</div></div>` + sections;
+      if (p.contact_interne) sections += `<div class="modal-section"><div class="modal-section-label">Contact interne IGNITY</div><div class="modal-section-value">ðŸ‘¤ ${escapeHTML(p.contact_interne)}</div></div>`;
+      if (p.contact_externe) {
+        const lines = p.contact_externe.split('\n').map(l=>l.trim()).filter(l=>l).map(linkifyContact).join('<br>');
+        sections += `<div class="modal-section"><div class="modal-section-label">Contact externe</div><div class="modal-section-value">${lines}</div></div>`;
+      }
+      if (p.references) sections += `<div class="modal-section"><div class="modal-section-label">RÃ©fÃ©rences & notes</div><div class="modal-section-value">${escapeHTML(p.references)}</div></div>`;
+
+      const copyBtn = email ? `<button class="copy-btn" id="copy-email-btn" data-email="${email}">ðŸ“‹ Copier l'email</button>` : '';
+      const isArchived = archivedIds.has(getProviderId(p));
+      const archiveBtn = isArchived
+        ? `<button class="btn-archive-action restore" id="modal-restore-btn">â†© Restaurer</button>`
+        : `<button class="btn-archive-action archive" id="modal-archive-btn">ðŸ“¦ Archiver</button>`;
+
+      document.getElementById('detail-content').innerHTML = `
+        <div class="modal-name">${escapeHTML(p.prestataire)}</div>
+        <div class="modal-meta">
+          <span class="cat-badge" style="${getCatStyle(p.categorie)}">${escapeHTML(p.categorie)}</span>
+          <span class="note-badge ${noteKey}" style="align-self:center">${p.note || '?'}</span>
+          ${isArchived ? '<span class="archived-tag">ArchivÃ©</span>' : ''}
+        </div>
+        <div class="modal-divider"></div>
+        ${sections}
+        <div class="modal-actions">
+          ${copyBtn}
+          ${archiveBtn}
+        </div>`;
+
+      if (email) {
+        document.getElementById('copy-email-btn').addEventListener('click', function() {
+          navigator.clipboard.writeText(this.dataset.email).then(() => {
+            this.classList.add('copied'); this.textContent = 'âœ“ CopiÃ© !';
+            setTimeout(() => { this.classList.remove('copied'); this.innerHTML = "ðŸ“‹ Copier l'email"; }, 2000);
+          });
+        });
+      }
+
+      if (isArchived) {
+        document.getElementById('modal-restore-btn').addEventListener('click', () => toggleArchive(p, false));
+      } else {
+        document.getElementById('modal-archive-btn').addEventListener('click', () => toggleArchive(p, true));
+      }
+
+      openOverlay('detail-overlay');
+    }
+
+    document.getElementById('detail-close').addEventListener('click', () => closeOverlay('detail-overlay'));
+    document.getElementById('detail-overlay').addEventListener('click', e => { if (e.target.id === 'detail-overlay') closeOverlay('detail-overlay'); });
+
+    // ============================================================
+    // ARCHIVE / RESTORE LOGIC
+    // ============================================================
+    async function toggleArchive(p, archive) {
+      const id = getProviderId(p);
+      if (archive) {
+        archivedIds.add(id);
+      } else {
+        archivedIds.delete(id);
+      }
+      saveArchivedToLS(archivedIds);
+
+      // Optimistic UI update
+      closeOverlay('detail-overlay');
+      updateCounters();
+      renderCards();
+
+      // Sync to Supabase in background
+      if (SUPABASE_CONFIGURED && p.id != null) {
+        try {
+          await sbSetArchived(p.id, archive);
+        } catch (err) {
+          console.warn('Archive sync to Supabase failed (saved locally):', err.message);
+        }
+      }
+    }
+
+    // Archive view toggle
+    function enterArchiveMode() {
+      showArchived = true;
+      document.getElementById('archive-mode-bar').style.display = 'flex';
+      document.getElementById('btn-show-archive').style.display = 'none';
+      document.getElementById('btn-add').style.display = 'none';
+      renderCards();
+    }
+
+    function leaveArchiveMode() {
+      showArchived = false;
+      document.getElementById('archive-mode-bar').style.display = 'none';
+      document.getElementById('btn-show-archive').style.display = 'flex';
+      document.getElementById('btn-add').style.display = 'flex';
+      renderCards();
+    }
+
+    // ============================================================
+    // MAP â€” TOGGLE + PROVINCE CLICKS
+    // ============================================================
+    document.getElementById('map-toggle').addEventListener('click', () => {
+      const body = document.getElementById('map-body');
+      body.classList.toggle('open');
+      document.getElementById('map-toggle').textContent =
+        body.classList.contains('open') ? 'ðŸ—º Masquer la carte' : 'ðŸ—º Filtrer par province';
+      if (body.classList.contains('open')) refreshMapHighlights();
+    });
+
+    document.querySelectorAll('.map-province').forEach(path => {
+      path.addEventListener('click', () => {
+        const name = path.dataset.name;
+        if (activeRegion === name) {
+          setActiveRegion(null);
+        } else {
+          setActiveRegion(name);
+        }
+      });
+    });
+
+    document.getElementById('map-clear-btn').addEventListener('click', () => setActiveRegion(null));
+
+    function setActiveRegion(name) {
+      activeRegion = name;
+
+      // Update province styles
+      document.querySelectorAll('.map-province').forEach(p => {
+        p.classList.remove('active');
+        if (name && p.dataset.name === name) p.classList.add('active');
+      });
+      document.querySelectorAll('.map-label').forEach(l => {
+        l.classList.remove('active');
+        if (name && l.id === 'lbl-' + [...document.querySelectorAll('.map-province')]
+            .find(p => p.dataset.name === name)?.id.replace('prov-','')) {
+          l.classList.add('active');
+        }
+      });
+
+      // Show/hide region active label
+      const activeEl = document.getElementById('map-region-active');
+      if (name) {
+        document.getElementById('map-region-name').textContent = 'ðŸ“ ' + name;
+        activeEl.style.display = 'flex';
+      } else {
+        activeEl.style.display = 'none';
+      }
+
+      renderCards();
+    }
+
+    function refreshMapHighlights() {
+      // Highlight provinces that have at least one provider with that region
+      const regionCounts = {};
+      allProviders.forEach(p => {
+        if (p.region) regionCounts[p.region] = (regionCounts[p.region] || 0) + 1;
+      });
+      document.querySelectorAll('.map-province').forEach(path => {
+        if (regionCounts[path.dataset.name]) {
+          path.classList.add('has-data');
+          path.setAttribute('title', `${regionCounts[path.dataset.name]} prestataire(s)`);
+        } else {
+          path.classList.remove('has-data');
+        }
+      });
+    }
+
+    document.getElementById('btn-show-archive').addEventListener('click', enterArchiveMode);
+    document.getElementById('btn-leave-archive').addEventListener('click', leaveArchiveMode);
+
+    // ============================================================
+    // ADD FORM MODAL
+    // ============================================================
+    let selectedNote = 'A';
+
+    document.getElementById('btn-add').addEventListener('click', () => {
+      resetForm();
+      openOverlay('form-overlay');
+    });
+
+    document.getElementById('form-close').addEventListener('click', () => closeOverlay('form-overlay'));
+    document.getElementById('form-cancel').addEventListener('click', () => closeOverlay('form-overlay'));
+    document.getElementById('form-overlay').addEventListener('click', e => { if (e.target.id === 'form-overlay') closeOverlay('form-overlay'); });
+
+    // Note selector
+    document.getElementById('note-selector').addEventListener('click', e => {
+      const opt = e.target.closest('.note-option');
+      if (!opt) return;
+      document.querySelectorAll('.note-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedNote = opt.dataset.val;
+      document.getElementById('f-note').value = selectedNote;
+    });
+
+    function resetForm() {
+      document.getElementById('add-form').reset();
+      document.getElementById('form-error').style.display = 'none';
+      document.getElementById('form-success').style.display = 'none';
+      document.getElementById('form-submit').disabled = false;
+      document.getElementById('form-submit').innerHTML = 'ï¼‹ Ajouter le prestataire';
+      document.querySelectorAll('.form-input.error, .form-select.error').forEach(el => el.classList.remove('error'));
+      // Reset note selector
+      selectedNote = 'A';
+      document.querySelectorAll('.note-option').forEach(o => o.classList.toggle('selected', o.dataset.val === 'A'));
+      document.getElementById('f-note').value = 'A';
+    }
+
+    document.getElementById('add-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const errorEl = document.getElementById('form-error');
+      errorEl.style.display = 'none';
+      document.querySelectorAll('.form-input.error, .form-select.error').forEach(el => el.classList.remove('error'));
+
+      const cat = document.getElementById('f-categorie').value.trim();
+      const prest = document.getElementById('f-prestataire').value.trim();
+      const svc = document.getElementById('f-service').value.trim();
+
+      let valid = true;
+      if (!cat)  { document.getElementById('f-categorie').classList.add('error'); valid = false; }
+      if (!prest){ document.getElementById('f-prestataire').classList.add('error'); valid = false; }
+      if (!svc)  { document.getElementById('f-service').classList.add('error'); valid = false; }
+
+      if (!valid) {
+        errorEl.textContent = 'Veuillez remplir les champs obligatoires (*)';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      const newProvider = {
+        categorie:        cat,
+        service:          svc,
+        prestataire:      prest,
+        note:             document.getElementById('f-note').value || 'A',
+        region:           document.getElementById('f-region').value.trim(),
+        references:       document.getElementById('f-references').value.trim(),
+        contact_interne:  document.getElementById('f-contact-interne').value.trim(),
+        contact_externe:  document.getElementById('f-contact-externe').value.trim(),
+      };
+
+      const submitBtn = document.getElementById('form-submit');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'â³ Enregistrementâ€¦';
+
+      if (SUPABASE_CONFIGURED) {
+        try {
+          const inserted = await sbInsert(newProvider);
+          const record = Array.isArray(inserted) ? inserted[0] : inserted;
+          allProviders.push(record || newProvider);
+          document.getElementById('total-count').textContent = allProviders.length;
+          buildCatFilters(allProviders);
+          renderCards();
+          document.getElementById('form-success').style.display = 'flex';
+          submitBtn.innerHTML = 'âœ“ AjoutÃ© !';
+          setTimeout(() => closeOverlay('form-overlay'), 1800);
+        } catch (err) {
+          errorEl.textContent = 'Erreur lors de l\'enregistrement. VÃ©rifiez la configuration Supabase.';
+          errorEl.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = 'ï¼‹ Ajouter le prestataire';
+        }
+      } else {
+        // No Supabase â€” add to local list only (session memory)
+        allProviders.push(newProvider);
+        document.getElementById('total-count').textContent = allProviders.length;
+        buildCatFilters(allProviders);
+        renderCards();
+        document.getElementById('form-success').style.display = 'flex';
+        document.getElementById('form-success').textContent = 'âœ… AjoutÃ© localement (Supabase non configurÃ© â€” non persistÃ©)';
+        submitBtn.innerHTML = 'âœ“ AjoutÃ© !';
+        setTimeout(() => closeOverlay('form-overlay'), 1800);
+      }
+    });
+
+    // ============================================================
+    // OVERLAY HELPERS
+    // ============================================================
+    function openOverlay(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeOverlay(id) {
+      document.getElementById(id).classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeOverlay('detail-overlay');
+        closeOverlay('form-overlay');
+      }
+    });
+
+    // ============================================================
+    // CONFIG TOGGLE
+    // ============================================================
+    document.getElementById('config-toggle').addEventListener('click', () => {
+      const body = document.getElementById('config-body');
+      body.classList.toggle('open');
+      document.getElementById('config-toggle').textContent =
+        body.classList.contains('open') ? 'ðŸ”§ Masquer la configuration' : 'ðŸ”§ Configuration Supabase';
+    });
+
+    // ============================================================
+    // LOAD DATA
+    // ============================================================
+    async function loadData() {
+      // Always render local fallback immediately
+      initWithData(PROVIDERS_DATA, 'fallback');
+
+      if (!SUPABASE_CONFIGURED) return;
+
+      // Attempt to load from Supabase
+      try {
+        const rows = await sbFetchAll();
+        if (rows && rows.length > 0) {
+          initWithData(rows, 'supabase');
+        }
+      } catch (err) {
+        console.warn('Supabase load failed, showing local data:', err.message);
+      }
+    }
+
+    // Kick everything off via auth check
+    initAuth();
+  </script>
+
+</body>
+</html>

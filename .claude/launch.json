@@ -6,6 +6,12 @@
       "runtimeExecutable": "powershell.exe",
       "runtimeArgs": ["-ExecutionPolicy", "Bypass", "-File", "C:\\Users\\MaximeLejeune\\Documents\\CLAUDE CODE\\.claude\\serve.ps1"],
       "port": 8181
+    },
+    {
+      "name": "ORAH Website",
+      "runtimeExecutable": "powershell.exe",
+      "runtimeArgs": ["-ExecutionPolicy", "Bypass", "-File", "C:\\Users\\MaximeLejeune\\Documents\\CLAUDE CODE\\.claude\\serve-orah.ps1"],
+      "port": 8182
     }
   ]
 }
