@@ -772,7 +772,15 @@
     .btn-back-active:hover { background: rgba(245,166,35,0.22); }
 
     /* ===== MAP SECTION ===== */
-    .map-section { margin-bottom: 24px; }
+    .map-section { position: relative; margin-bottom: 16px; }
+
+    #map-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+    }
+    #map-backdrop.open { display: block; }
 
     .map-toggle {
       display: flex;
@@ -791,11 +799,19 @@
     }
 
     .map-toggle:hover { border-color: var(--coral); color: var(--coral); }
+    .map-toggle.active { border-color: var(--coral); color: var(--coral); background: rgba(252,71,44,0.06); }
 
     .map-body {
       display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 100;
+      width: 420px;
+      max-width: calc(100vw - 32px);
       background: var(--white);
       border: 1px solid var(--border);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
       border-radius: 14px;
       padding: 20px 24px 16px;
     }
@@ -1245,6 +1261,7 @@
     </div>
 
     <!-- MAP SECTION -->
+    <div id="map-backdrop"></div>
     <div class="map-section">
       <button class="map-toggle" id="map-toggle">🗺 Filtrer par province</button>
       <div class="map-body" id="map-body">
@@ -1348,12 +1365,13 @@
       <ol class="config-steps">
         <li>Créez un compte gratuit sur <code>supabase.com</code> et créez un nouveau projet</li>
         <li>Dans l'éditeur SQL, exécutez ce script pour créer la table :<div class="sql-block">CREATE TABLE providers (
-  id BIGSERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   categorie TEXT NOT NULL,
   service TEXT NOT NULL,
   prestataire TEXT NOT NULL,
   note TEXT DEFAULT '',
   region TEXT DEFAULT '',
+  ristourne TEXT DEFAULT '',
   references TEXT DEFAULT '',
   contact_interne TEXT DEFAULT '',
   contact_externe TEXT DEFAULT '',
@@ -1361,9 +1379,11 @@
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 ALTER TABLE providers ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "public_all" ON providers FOR ALL USING (true) WITH CHECK (true);</div>
+CREATE POLICY "auth_read"  ON providers FOR SELECT USING (auth.uid() IS NOT NULL);
+CREATE POLICY "auth_write" ON providers FOR ALL    USING (auth.uid() IS NOT NULL) WITH CHECK (auth.uid() IS NOT NULL);</div>
 Si la table existe déjà, ajoutez les colonnes manquantes : <div class="sql-block">ALTER TABLE providers ADD COLUMN IF NOT EXISTS archived BOOLEAN DEFAULT FALSE;
-ALTER TABLE providers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT '';</div></li>
+ALTER TABLE providers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT '';
+ALTER TABLE providers ADD COLUMN IF NOT EXISTS ristourne TEXT DEFAULT '';</div></li>
         <li>Dans <strong>Project Settings → API</strong>, copiez l'<strong>URL du projet</strong> et la clé <strong>anon public</strong></li>
         <li>Dans <code>index.html</code>, remplacez les valeurs <code>SUPABASE_URL</code> et <code>SUPABASE_ANON_KEY</code> en haut du script</li>
         <li>Redéployez sur Netlify (drag &amp; drop du dossier)</li>
@@ -1509,27 +1529,6 @@ ALTER TABLE providers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT '';</div></li
     // ============================================================
     // AUTH — INIT
     // ============================================================
-    // ============================================================
-    // WHITELIST — adresses email autorisées
-    // ============================================================
-    const ALLOWED_EMAILS = [
-      'd.dallavecchia@ignity.be',
-      'p.alexis@ignity.be',
-      'm.lejeune@ignity.be',
-      's.legrand@ignity.be',
-      'j.toussaint@ignity.be',
-      'f.giannotta@ignity.be',
-      'r.bury@ignity.be',
-      'v.colard@ignity.be',
-      'c.baronheid@ignity.be',
-      'l.gilis@ignity.be',
-      'm.senyk@ignity.be',
-      'n.vanhaelen@ignity.be',
-      'e.mentior@ignity.be',
-      'a.boerboom@ignity.be',
-      'i.klapka@ignity.be',
-      'jm.poncelet@ignity.be',
-    ];
 
     async function initAuth() {
       if (!sbClient) {
@@ -1559,13 +1558,26 @@ ALTER TABLE providers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT '';</div></li
       const user = session.user;
       const email = (user.email || '').toLowerCase().trim();
 
-      // Vérification whitelist
-      if (!ALLOWED_EMAILS.includes(email)) {
+      // Vérification whitelist dans Supabase (la RLS garantit que chaque user ne voit que sa propre ligne)
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/allowed_emails?email=eq.${encodeURIComponent(email)}&select=email`,
+          { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + session.access_token } }
+        );
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          await sbClient.auth.signOut();
+          showAuthGate();
+          const errEl = document.getElementById('auth-error');
+          errEl.textContent = `Accès refusé — ${email} n'est pas autorisé à accéder à cet outil.`;
+          errEl.style.display = 'block';
+          return;
+        }
+      } catch (e) {
         await sbClient.auth.signOut();
         showAuthGate();
-        const errEl = document.getElementById('auth-error');
-        errEl.textContent = `Accès refusé — ${email} n'est pas autorisé à accéder à cet outil.`;
-        errEl.style.display = 'block';
+        document.getElementById('auth-error').textContent = 'Erreur de vérification des accès. Réessayez.';
+        document.getElementById('auth-error').style.display = 'block';
         return;
       }
 
@@ -2241,13 +2253,22 @@ ALTER TABLE providers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT '';</div></li
     // ============================================================
     // MAP — TOGGLE + PROVINCE CLICKS
     // ============================================================
+    function openMapPanel() {
+      document.getElementById('map-body').classList.add('open');
+      document.getElementById('map-backdrop').classList.add('open');
+      document.getElementById('map-toggle').classList.add('active');
+      refreshMapHighlights();
+    }
+    function closeMapPanel() {
+      document.getElementById('map-body').classList.remove('open');
+      document.getElementById('map-backdrop').classList.remove('open');
+      document.getElementById('map-toggle').classList.remove('active');
+    }
+
     document.getElementById('map-toggle').addEventListener('click', () => {
-      const body = document.getElementById('map-body');
-      body.classList.toggle('open');
-      document.getElementById('map-toggle').textContent =
-        body.classList.contains('open') ? '🗺 Masquer la carte' : '🗺 Filtrer par province';
-      if (body.classList.contains('open')) refreshMapHighlights();
+      document.getElementById('map-body').classList.contains('open') ? closeMapPanel() : openMapPanel();
     });
+    document.getElementById('map-backdrop').addEventListener('click', closeMapPanel);
 
     document.querySelectorAll('.map-province').forEach(path => {
       path.addEventListener('click', () => {
@@ -2278,22 +2299,28 @@ ALTER TABLE providers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT '';</div></li
         }
       });
 
-      // Show/hide region active label
+      // Show/hide region active label + update toggle button
       const activeEl = document.getElementById('map-region-active');
+      const toggleBtn = document.getElementById('map-toggle');
       if (name) {
         document.getElementById('map-region-name').textContent = '📍 ' + name;
         activeEl.style.display = 'flex';
+        toggleBtn.innerHTML = `🗺 ${name} <span style="opacity:.5;font-weight:400;margin-left:2px">✕</span>`;
+        toggleBtn.classList.add('active');
+        closeMapPanel();  // ferme le panneau après sélection
       } else {
         activeEl.style.display = 'none';
+        toggleBtn.innerHTML = '🗺 Filtrer par province';
+        toggleBtn.classList.remove('active');
       }
 
       renderCards();
     }
 
     function refreshMapHighlights() {
-      // Highlight provinces that have at least one provider with that region
+      // Highlight provinces that have at least one active (non-archived) provider with that region
       const regionCounts = {};
-      allProviders.forEach(p => {
+      allProviders.filter(p => !archivedIds.has(getProviderId(p))).forEach(p => {
         if (p.region) regionCounts[p.region] = (regionCounts[p.region] || 0) + 1;
       });
       document.querySelectorAll('.map-province').forEach(path => {
@@ -2319,9 +2346,9 @@ ALTER TABLE providers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT '';</div></li
       openOverlay('form-overlay');
     });
 
-    document.getElementById('form-close').addEventListener('click', () => closeOverlay('form-overlay'));
-    document.getElementById('form-cancel').addEventListener('click', () => closeOverlay('form-overlay'));
-    document.getElementById('form-overlay').addEventListener('click', e => { if (e.target.id === 'form-overlay') closeOverlay('form-overlay'); });
+    document.getElementById('form-close').addEventListener('click', () => { resetForm(); closeOverlay('form-overlay'); });
+    document.getElementById('form-cancel').addEventListener('click', () => { resetForm(); closeOverlay('form-overlay'); });
+    document.getElementById('form-overlay').addEventListener('click', e => { if (e.target.id === 'form-overlay') { resetForm(); closeOverlay('form-overlay'); } });
 
     // Note selector
     document.getElementById('note-selector').addEventListener('click', e => {
@@ -2419,7 +2446,7 @@ ALTER TABLE providers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT '';</div></li
           const inserted = await sbInsert(newProvider);
           const record = Array.isArray(inserted) ? inserted[0] : inserted;
           allProviders.push(record || newProvider);
-          document.getElementById('total-count').textContent = allProviders.length;
+          updateCounters();
           buildCatFilters(allProviders);
           renderCards();
           document.getElementById('form-success').style.display = 'flex';
@@ -2434,7 +2461,7 @@ ALTER TABLE providers ADD COLUMN IF NOT EXISTS region TEXT DEFAULT '';</div></li
       } else {
         // ── MODE AJOUT local (sans Supabase) ──
         allProviders.push(newProvider);
-        document.getElementById('total-count').textContent = allProviders.length;
+        updateCounters();
         buildCatFilters(allProviders);
         renderCards();
         document.getElementById('form-success').style.display = 'flex';
